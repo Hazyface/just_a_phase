@@ -98,14 +98,14 @@ const set=(i,m,counts,t=null)=>{made[i]=m;n[i]=[...counts];typed[i]=t;show(i)};
 const keep=i=>{const m=made[i],c=[...n[i]],t=typed[i];u.push(()=>set(i,m,c,t))};
 $('pl').innerHTML=[0,1].map(i=>`<div class="p"><div class="top"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div></div><div class="ph" id="h${i}"><div class="pt" id="t${i}"></div><div class="viz" id="k${i}" role="img"></div></div><button class="made" id="c${i}"></button><div class="pts">${C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')}<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label></div></div>`).join('');
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return;keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i)});
-// groups per phase: s=set (box), r=run (no box), c=one color (dashed box), x=run in one color (dashed box)
-// each group is written as its first example; every tick sets count up 1 to 12, runs slide along 1 to 12, colors turn
-const V=['s22 s55 s88 sJJ s33','c25794:0 c18362:1','s444 s999 r5678','r12345 r789TJ','s7777 s222 sJJJ',
- 'c1479258:2 s666','r3456789 sQQQ','s55555 sTTTTT','r123456789T','x34567:3 s99999'];
-const HUE=['#e8384f','#2f6fe4','#159b55','#e8a200'],FACE={T:10,J:11,Q:12};let tick=0;
-function viz(p){return V[p].split(' ').map(g=>{const t=g[0],[cards,c]=g.slice(1).split(':'),k=cards.length,a=+(FACE[cards[0]]??cards[0])-1,
- bg=c==null?'':` style="background:${HUE[(+c+tick)%4]}"`;
- return `<span class="g ${t}" style="flex:${k}">`+[...cards].map((_,j)=>`<i${bg}>${t=='c'?'':t=='s'?(a+tick)%12+1:(a+tick)%(13-k)+1+j}</i>`).join('')+'</span>'}).join('')}
+// groups per phase, as type + card count: s=set (box), r=run (no box), c=one color (dashed box), x=run in one color (dashed box)
+// groups of a kind count up side by side: sets show 1s, 2s, 3s..., runs 1-5, 2-6..., colors red, blue...; each tick moves all up one
+const V=['s2 s2 s2 s2 s2','c5 c5','s3 s3 r4','r5 r5','s4 s3 s3','c7 s3','r7 s3','s5 s5','r10','x5 s5'];
+const HUE=['#e8384f','#2f6fe4','#159b55','#e8a200'];let tick=0;
+function viz(p){const o={s:0,r:0,c:0};return V[p].split(' ').map(g=>{const t=g[0],k=+g.slice(1),
+ set=t=='s'?o.s++:0,run=t=='r'||t=='x'?o.r++:0,col=t=='c'||t=='x'?o.c++:0,
+ bg=t=='c'||t=='x'?` style="background:${HUE[(col+tick)%4]}"`:'';
+ return `<span class="g ${t}" style="flex:${k}">`+Array.from({length:k},(_,j)=>`<i${bg}>${t=='c'?'':t=='s'?(set+tick)%12+1:(run+tick)%(13-k)+1+j}</i>`).join('')+'</span>'}).join('')}
 setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)k.innerHTML=viz(+k.dataset.p)})},500);
 function draw(){
  const t=[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
