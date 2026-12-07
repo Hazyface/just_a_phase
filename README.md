@@ -20,8 +20,8 @@ with real cards on a table, mostly on an iPhone.
 - Popping phase numbers (a compact circle) and the bright colorful look
 - Dark mode, always on: dark panels and background, with the bright phase colors and cards on top
 - Example cards inside each phase card: always one row of 10, shaped like playing cards.
-  A set has a box around it, a one-color group has a dashed box, and a run has no box. The
-  boxes' corners match the cards' corners. The cards change every half second to show every
+  Every group has a box around it: solid for sets and runs, dashed for one-color groups.
+  The boxes' corners match the cards' corners. The cards change every half second to show every
   way to make the phase. Groups of the same kind count up side by side: 5 pairs start as
   1s, 2s, 3s, 4s, 5s, then become 2s, 3s, 4s, 5s, 6s, and so on through 12. Runs slide
   along the same way (1-5 and 2-6, then 2-6 and 3-7), and one-color groups turn red,
