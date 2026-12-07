@@ -36,10 +36,8 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 
 .p{grid-template-rows:auto auto minmax(max-content,1fr);gap:5px;padding:6px}
 .viz{--ch:12vh;--r:max(3px,.9cqw);display:flex;gap:4px;width:100%;max-width:calc(var(--ch)*7.2 + 64px);margin:0 auto;container-type:inline-size}
-.g{display:flex;align-items:center;gap:2px;min-width:0;border:2px solid transparent;border-radius:calc(var(--r) + 4px);padding:2px}
+.g{display:flex;align-items:center;gap:2px;min-width:0;border:2px dashed #fff;border-radius:calc(var(--r) + 4px);padding:2px}
 .g i{flex:1 1 0;min-width:0;aspect-ratio:5/7;display:grid;place-items:center;border-radius:var(--r);color:#fff;font:700 4.6cqw/1 Fredoka,system-ui,sans-serif;box-shadow:inset 0 0 0 2px #fff;overflow:hidden}
-.g.s,.g.r{border:2px solid #fff}
-.g.c,.g.x{border:2px dashed #fff}
 .top input{font-size:1.3rem}.score{font-size:clamp(1.8rem,10vh,3rem)}
 .ph{align-items:stretch;gap:6px;text-align:left;overflow:visible;padding:6px 8px;font-size:clamp(1rem,min(5.5vh,2.6vw),1.6rem);text-shadow:0 2px 0 #0003}
 .hd{display:flex;align-items:stretch;gap:8px}.pt div{text-wrap:balance}.pt{flex:1;display:flex;align-items:center;gap:10px}
@@ -99,7 +97,7 @@ const set=(i,m,counts,t=null)=>{made[i]=m;n[i]=[...counts];typed[i]=t;show(i)};
 const keep=i=>{const m=made[i],c=[...n[i]],t=typed[i];u.push(()=>set(i,m,c,t))};
 $('pl').innerHTML=[0,1].map(i=>`<div class="p"><div class="top"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div></div><div class="ph" id="h${i}"><div class="hd"><div class="pt" id="t${i}"></div><button class="made" id="c${i}"></button></div><div class="viz" id="k${i}" role="img"></div></div><div class="pts">${C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')}<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label></div></div>`).join('');
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return;keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i)});
-// groups per phase, as type + card count: s=set (box), r=run (box), c=one color (dashed box), x=run in one color (dashed box)
+// groups per phase, as type + card count: s=set, r=run, c=one color, x=run in one color; every group has a dashed box
 // groups of a kind count up side by side: sets show 1s, 2s, 3s..., runs 1-5, 2-6..., colors red, blue...; each tick moves all up one
 const V=['s2 s2 s2 s2 s2','c5 c5','s3 s3 r4','r5 r5','s4 s3 s3','c7 s3','r7 s3','s5 s5','r10','x5 s5'];
 const HUE=['#e8384f','#2f6fe4','#159b55','#e8a200'];let tick=0;
