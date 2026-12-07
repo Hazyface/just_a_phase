@@ -9,9 +9,13 @@ body{font:500 16px Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;background
 padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 button,input{font:700 1rem Fredoka,ui-rounded,system-ui,sans-serif;border:0;border-radius:12px;padding:7px 10px;min-width:0;background:#2a1f55;color:#fff}
 button{cursor:pointer}button:disabled{opacity:.45}
-nav{display:flex;gap:6px;align-items:center}
-nav h1{font-size:1.2rem;margin-right:auto;white-space:nowrap}
+nav{display:flex;gap:6px;align-items:center;position:relative;flex:none}
+nav h1{font-size:1.2rem;margin-right:auto;white-space:nowrap;padding-left:4px}
 nav button{background:#ffffff33;color:#fff}
+#menu{width:44px;height:38px;padding:0;display:grid;place-items:center;background:#ffffff1f;position:relative}#menu svg{width:22px;height:22px}
+#menu.new::after{content:'';position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#18b46b;box-shadow:0 0 0 2px #2a0d40}
+#mnu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:220px;padding:6px;border-radius:14px;background:#17102f;box-shadow:0 10px 30px #0008}
+#mnu button{width:100%;min-height:44px;text-align:left;background:none;color:#fff;font-size:1.1rem;padding:8px 12px}#mnu button:active{background:#ffffff1a}
 button[aria-pressed=true]{background:#ffd60a;color:#2b1166}
 section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #pl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -59,7 +63,6 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 #log{display:none}
 #P:not([hidden])+#bar #save,#P:not([hidden])+#bar #undo,#P:not([hidden])+#bar #reset{display:none}
 #bar{margin-top:auto}
-#upd{background:#18b46b;color:#fff}
 @media (orientation:portrait){
 #pl{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(min-content,1fr))}
 #S{overflow:auto}
@@ -70,7 +73,7 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 .made{font-size:clamp(1rem,min(4.4vw,2.6vh),1.4rem)}
 .pts button,.pts input{min-height:max(46px,7vh);font-size:clamp(1.3rem,min(7vw,4.2vh),2.4rem)}.pts .hand input{font-size:clamp(1.8rem,min(9vw,5.4vh),3rem)}
 #bar{flex-wrap:wrap}#bar button{flex:1;min-height:42px;font-size:min(1.1rem,3.9vw)}
-#bar #save{order:-1;flex:0 0 100%;min-height:50px;font-size:1.6rem}#bar #upd{order:-2;flex:0 0 100%}
+#bar #save{order:-1;flex:0 0 100%;min-height:50px;font-size:1.6rem}
 ol{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
 li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 @media (orientation:portrait){.viz{--ch:7vh}}
@@ -84,9 +87,10 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 .viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
 </style></head><body>
+<nav><h1>Our Phase 10</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="chk">Check for update</button></div></nav>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
 <section id="P" hidden><ol><li style="--c:#00a86b"><b>1</b>5 pairs</li><li style="--c:#0096c7"><b>2</b>5 of one color + 5 of another color</li><li style="--c:#3a6df0"><b>3</b>2 sets of 3 + run of 4</li><li style="--c:#6a4cff"><b>4</b>2 runs of 5</li><li style="--c:#9b3fe0"><b>5</b>1 set of 4 + 2 sets of 3</li><li style="--c:#d6338a"><b>6</b>7 of one color + set of 3</li><li style="--c:#e8384f"><b>7</b>Run of 7 + set of 3</li><li style="--c:#f06a1d"><b>8</b>2 sets of 5</li><li style="--c:#c98600"><b>9</b>Run of 10</li><li style="--c:#d81b60"><b>10</b>Run of 5 in one color + set of 5</li></ol></section>
-<div id="bar"><button id="tS" aria-pressed="true">Score</button><button id="tP" aria-pressed="false">Phases</button><button id="undo">Undo</button><button id="save">Save hand</button><button id="reset">New game</button><button id="upd" hidden>New version: tap to update</button><span id="log"></span></div>
+<div id="bar"><button id="tS" aria-pressed="true">Score</button><button id="tP" aria-pressed="false">Phases</button><button id="undo">Undo</button><button id="save">Save hand</button><button id="reset">New game</button><span id="log"></span></div>
 <script>
 const $=i=>document.getElementById(i),L=[...document.querySelectorAll('ol li')].map(l=>l.lastChild.textContent);
 let g={names:['Aaron','Corrina'],hands:[]};
@@ -153,13 +157,21 @@ const load=()=>{const m=/^#load-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if
  g.hands=h;u=[];clear();store();try{localStorage.p10load=m[0]}catch(e){}
  draw();toast('Game loaded!')};
 addEventListener('hashchange',load);
-// update: when the app opens, comes back, and every 10 minutes, compare this page's style and script with the copy on GitHub
+// updates: compare this page's style and script with the copy on GitHub
 const mine=d=>[...d.querySelectorAll('style,script')].map(e=>e.textContent).join('');
 const me=mine(document);
-const check=()=>fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&mine(new DOMParser().parseFromString(t,'text/html'))!==me)$('upd').hidden=false}).catch(()=>{});
+const fresh=()=>fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>!!t&&mine(new DOMParser().parseFromString(t,'text/html'))!==me);
+// on open, on coming back and every 10 minutes: a green dot on the menu icon when a newer version is waiting
+const check=()=>fresh().then(isNew=>$('menu').classList.toggle('new',isNew)).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,6e5);setTimeout(check,3000);
-// tapping Update keeps the hand being entered: it waits in sessionStorage across the reload
-$('upd').onclick=()=>{try{sessionStorage.p10cur=JSON.stringify({made,n,typed})}catch(e){}fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())};
+// menu (top right)
+const menu=o=>{$('mnu').hidden=!o;$('menu').setAttribute('aria-expanded',o)};
+$('menu').onclick=e=>{e.stopPropagation();menu($('mnu').hidden)};
+document.addEventListener('click',e=>{if(!$('mnu').hidden&&!$('mnu').contains(e.target))menu(false)});
+// Check for update: loads a newer version at once; the hand being entered waits in sessionStorage across the reload
+const say=(t,ms)=>{const c=$('chk');c.textContent=t;c.disabled=!ms;if(ms)setTimeout(()=>{c.textContent='Check for update';c.disabled=false;menu(false)},ms)};
+$('chk').onclick=()=>{say('Checking...');fresh().then(isNew=>{if(!isNew){$('menu').classList.remove('new');return say('Up to date',1500)}say('Updating...');
+ try{sessionStorage.p10cur=JSON.stringify({made,n,typed})}catch(e){}fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())}).catch(()=>say('Could not check',2000))};
 try{navigator.storage.persist().catch(()=>{})}catch(e){}
 clear();draw();load();
 try{const c=JSON.parse(sessionStorage.p10cur||'null');sessionStorage.removeItem('p10cur');if(c)[0,1].forEach(i=>set(i,c.made[i],c.n[i],c.typed[i]))}catch(e){}
