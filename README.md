@@ -19,11 +19,14 @@ with real cards on a table, mostly on an iPhone.
 - Landscape and portrait layouts that fill the screen
 - Popping phase numbers (a compact circle) and the bright colorful look
 - Dark mode, always on: dark panels and background, with the bright phase colors and cards on top
-- Example cards inside each phase card, shaped like playing cards (oval = set, line = run,
-  dashed = one color). They change every half second to show every way to make the phase:
-  sets count through 1 to 12, runs slide along (1-5, 2-6, 3-7, ...), and one-color groups turn
-  red, blue, green and yellow. Sets and runs are white cards with numbers and no color;
-  one-color groups are colored cards with no numbers. Phase 10's run in one color shows both.
+- Example cards inside each phase card: always one row of 10, shaped like playing cards.
+  A set has a box around it, a one-color group has a dashed box, and a run has no box. The
+  boxes' corners match the cards' corners. The cards change every half second to show every
+  way to make the phase: sets count through 1 to 12, runs slide along (1-5, 2-6, 3-7, ...),
+  and one-color groups turn red, blue, green and yellow. Sets and runs are white outlines
+  with numbers and no fill; one-color groups are filled with color and have no numbers.
+  Phase 10's run in one color shows both.
+- Changes get a preview (screenshots) before they are pushed.
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
 - Tap "this hand" to type a score
 - Undo, Save hand, New game (tap twice), Phases view
