@@ -35,7 +35,8 @@ with real cards on a table, mostly on an iPhone.
 - Made phase button in the top right of each phase card, and big scoring buttons
   (10-12, Skip, Wild, this hand) that take the rest of each player's panel
 - Tap "this hand" to type a score
-- Undo, Save hand, New game (tap twice), Phases view
+- Undo, Save hand, New game (tap twice), Phases view (the list of all 10 phases, each with
+  the same cycling cards as the game; it scrolls)
 
 ## Saved scores
 

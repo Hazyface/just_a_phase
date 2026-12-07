@@ -29,9 +29,10 @@ section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #log{font-size:.8rem;white-space:nowrap}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);background:#ffd60a;color:#2b1166;font-size:2rem;font-weight:700;padding:14px 26px;border-radius:20px;box-shadow:0 8px 30px #0007;text-align:center;pointer-events:none}
 #msg:empty{display:none}
-ol{list-style:none;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-flow:column;gap:6px}
-li{display:flex;align-items:center;gap:10px;background:var(--c);border-radius:14px;padding:2px 12px;font-weight:700;line-height:1.1;font-size:clamp(1rem,min(6vh,2.8vw),1.7rem)}
+ol{list-style:none;flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);grid-auto-flow:column;align-content:start;gap:6px}
+li{display:flex;align-items:center;gap:10px;background:var(--c);border-radius:14px;padding:8px 12px;font-weight:700;line-height:1.1;font-size:clamp(1rem,min(6vh,2.8vw),1.7rem)}
 li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center;flex:none}
+.lt{flex:1;min-width:0}.lt .viz{margin:6px 0 0}
 
 
 .p{grid-template-rows:auto auto minmax(max-content,1fr);gap:5px;padding:6px}
@@ -69,7 +70,7 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 .pts button,.pts input{min-height:max(46px,7vh);font-size:clamp(1.3rem,min(7vw,4.2vh),2.4rem)}.pts .hand input{font-size:clamp(1.8rem,min(9vw,5.4vh),3rem)}
 #bar{flex-wrap:wrap}#bar button{flex:1;min-height:42px;font-size:min(1.1rem,3.9vw)}
 #bar #save{order:-1;flex:0 0 100%;min-height:50px;font-size:1.6rem}
-ol{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(10,minmax(0,1fr));grid-auto-flow:row}
+ol{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}
 li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 @media (orientation:portrait){.viz{--ch:7vh}}
 @media (orientation:landscape) and (min-height:600px){.pts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -109,7 +110,11 @@ function viz(p){const o={s:0,r:0,c:0};return V[p].split(' ').map(g=>{const t=g[0
  set=t=='s'?o.s++:0,run=t=='r'||t=='x'?o.r++:0,col=t=='c'||t=='x'?o.c++:0,
  bg=t=='c'||t=='x'?` style="background:${HUE[(col+tick)%4]}"`:'';
  return `<span class="g ${t}" style="flex:${k}">`+Array.from({length:k},(_,j)=>`<i${bg}>${t=='c'?'':t=='s'?(set+tick)%12+1:(run+tick)%(13-k)+1+j}</i>`).join('')+'</span>'}).join('')}
-setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)k.innerHTML=viz(+k.dataset.p)})},500);
+// the Phases list gets the same cycling cards under each phase name
+const P=[...document.querySelectorAll('ol li')];
+P.forEach((l,p)=>{l.innerHTML=`<b>${p+1}</b><div class="lt">${L[p]}<div class="viz" role="img" aria-label="${L[p]}"></div></div>`});
+const list=()=>P.forEach((l,p)=>{l.querySelector('.viz').innerHTML=viz(p)});
+setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)k.innerHTML=viz(+k.dataset.p)});else list()},500);
 function draw(){
  const t=[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
  t.forEach((x,i)=>{$('n'+i).value=g.names[i];$('s'+i).textContent=x.s;const h=$('h'+i),n=Math.min(x.p,9);h.style.background=document.querySelectorAll('ol li')[n].style.getPropertyValue('--c');
@@ -133,7 +138,7 @@ $('save').onclick=()=>{g.hands.push([0,1].map(i=>({v:pts(i),c:made[i],n:made[i]?
 $('undo').onclick=()=>{if(u.length)return u.pop()();const h=g.hands.pop();if(!h)return;h.forEach((p,i)=>set(i,p.c,p.n||[0,0,0],p.t??null));store();draw()};
 let armed;
 $('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];u=[];clear();store();draw()};
-const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s)};
+const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s);if(!s)list()};
 $('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
 // restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>, loads only into an empty game, once per link
 const toast=t=>{$('msg').textContent=t;setTimeout(draw,2500)};
