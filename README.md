@@ -31,6 +31,11 @@ with real cards on a table, mostly on an iPhone.
   with numbers and no fill; one-color groups are filled with color and have no numbers.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
+- Update button: when the app opens, comes back to the front, and every 10 minutes, it
+  checks GitHub for a newer version. If there is one, a green "New version: tap to update"
+  button appears in the bottom bar. Tapping it loads the new version and keeps the saved
+  game and the hand being entered. The check compares the page's style and script with
+  GitHub's copy, so a change only to the HTML outside them won't bring up the button.
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
 - Made phase button in the top right of each phase card, and big scoring buttons
   (10-12, Skip, Wild, this hand) that take the rest of each player's panel
