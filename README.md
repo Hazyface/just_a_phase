@@ -18,6 +18,7 @@ with real cards on a table, mostly on an iPhone.
 - Our 10 custom phases, each using all 10 cards
 - Landscape and portrait layouts that fill the screen
 - Big popping phase numbers and the bright colorful look
+- Dark mode, always on: dark panels and background, with the bright phase colors and cards on top
 - Example card row per player (oval = set, line = run, dashed = one color)
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
 - Tap "this hand" to type a score
