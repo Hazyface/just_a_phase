@@ -34,7 +34,7 @@ li{display:flex;align-items:center;gap:10px;background:var(--c);border-radius:14
 li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center;flex:none}
 
 
-.p{grid-template-rows:auto auto minmax(max-content,1fr) minmax(max-content,1fr);gap:5px;padding:6px}
+.p{grid-template-rows:auto auto minmax(max-content,1fr);gap:5px;padding:6px}
 .viz{--ch:12vh;--r:max(3px,.9cqw);display:flex;gap:4px;width:100%;max-width:calc(var(--ch)*7.2 + 64px);margin:0 auto;container-type:inline-size}
 .g{display:flex;align-items:center;gap:2px;min-width:0;border:2px solid transparent;border-radius:calc(var(--r) + 4px);padding:2px}
 .g i{flex:1 1 0;min-width:0;aspect-ratio:5/7;display:grid;place-items:center;border-radius:var(--r);color:#fff;font:700 4.6cqw/1 Fredoka,system-ui,sans-serif;box-shadow:inset 0 0 0 2px #fff;overflow:hidden}
@@ -42,19 +42,19 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 .g.c,.g.x{border:2px dashed #fff}
 .top input{font-size:1.3rem}.score{font-size:clamp(1.8rem,10vh,3rem)}
 .ph{align-items:stretch;gap:6px;text-align:left;overflow:visible;padding:6px 8px;font-size:clamp(1rem,min(5.5vh,2.6vw),1.6rem);text-shadow:0 2px 0 #0003}
-.pt{display:flex;align-items:center;gap:10px}
+.hd{display:flex;align-items:stretch;gap:8px}.pt div{text-wrap:balance}.pt{flex:1;display:flex;align-items:center;gap:10px}
 .ph .num{flex:none;display:grid;place-items:center;width:min(14vh,8vw,72px);aspect-ratio:1;border-radius:50%;background:#ffd60a;color:#2b1166;border:4px solid #fff;font-size:min(9vh,5vw,2.8rem);line-height:1;text-shadow:0 3px 0 #0002;box-shadow:0 5px 0 #0004;transform:rotate(-8deg);margin-left:-12px}
 .p:nth-child(2) .ph .num{transform:rotate(8deg)}
 .ph .num.new{animation:pop .5s}
 @keyframes pop{0%{scale:.3}70%{scale:1.25}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.ph .num.new{animation:none}}
 .ph div{min-width:0}.ph small{display:block;font-size:.65em;opacity:.85;text-transform:uppercase}
-.made{width:100%;min-height:max(44px,13vh);font-size:1.3rem;border:3px solid #ffffff2e}
-.made[aria-pressed=true]{background:#18b46b;border-color:#18b46b;color:#fff}
+.made{flex:none;width:clamp(86px,26%,160px);min-height:44px;padding:4px 6px;font-size:clamp(1rem,min(3.4vh,2vw),1.3rem);line-height:1.1;background:#17102fb3;border:3px solid #ffffff59;text-shadow:none}
+.made[aria-pressed=true]{background:#18b46b;border-color:#fff;color:#fff}
 .pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);gap:4px}
-.hand{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1;border:3px dashed #ffffff55;border-radius:12px}.hand{min-width:0}.pts .hand input{min-height:0;width:100%;border:0;padding:0;background:none;font-size:1.7rem;text-align:center;-moz-appearance:textfield}.pts .hand input:disabled{opacity:1}.hand small{font-size:.65rem}
+.hand{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1;border:3px dashed #ffffff55;border-radius:12px}.hand{min-width:0}.pts .hand input{min-height:0;width:100%;border:0;padding:0;background:none;font-size:clamp(1.7rem,min(6vh,3.4vw),2.8rem);text-align:center;-moz-appearance:textfield}.pts .hand input:disabled{opacity:1}.hand small{font-size:.8rem}
 .pts button,.pts input{min-height:max(44px,13vh);width:100%;padding:2px;text-align:center;line-height:1.05}
-.pts button{background:#3a2596;color:#fff;font-size:1.15rem}.pts button small{display:block;font-size:.95rem;color:#ffd60a}
+.pts button{background:#3a2596;color:#fff;font-size:clamp(1.25rem,min(8vh,3.3vw),2.2rem)}.pts button small{display:block;font-size:.8em;color:#ffd60a}
 .pts input{border:3px dashed #ffffff55;font-size:1.4rem}
 #bar button{min-height:44px}#bar button[aria-pressed]{background:#ffffff33;color:#fff}#bar button[aria-pressed=true]{background:#e9e1ff;color:#17102f}
 #log{display:none}
@@ -67,8 +67,8 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 .ph{font-size:clamp(1rem,min(5vw,2.8vh),1.7rem)}.pt{gap:12px}
 .ph .num{width:clamp(42px,7vh,64px);font-size:clamp(1.6rem,4.4vh,2.4rem)}
 #bar button{white-space:nowrap;padding:4px}
-.made{min-height:max(40px,6vh);font-size:1.5rem;padding:2px}
-.pts button,.pts input{min-height:max(46px,7vh);font-size:1.5rem}.pts button small{font-size:1rem}
+.made{font-size:clamp(1rem,min(4.4vw,2.6vh),1.4rem)}
+.pts button,.pts input{min-height:max(46px,7vh);font-size:clamp(1.3rem,min(7vw,4.2vh),2.4rem)}.pts .hand input{font-size:clamp(1.8rem,min(9vw,5.4vh),3rem)}
 #bar{flex-wrap:wrap}#bar button{flex:1;min-height:42px;font-size:min(1.1rem,3.9vw)}
 #bar #save{order:-1;flex:0 0 100%;min-height:50px;font-size:1.6rem}
 ol{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(10,minmax(0,1fr));grid-auto-flow:row}
@@ -76,7 +76,7 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 @media (orientation:portrait){.viz{--ch:7vh}}
 @media (orientation:portrait) and (max-height:640px){
 .p{gap:2px;padding:4px}.top input{padding:0 8px}.score{font-size:1.7rem}.ph small{display:none}.ph .num{width:38px;font-size:1.3rem;border-width:3px;margin-left:-8px}
-.viz{--ch:6vh}.made{min-height:34px;font-size:1.2rem}.pts button,.pts input{min-height:40px;font-size:1.2rem}.pts .hand input{font-size:1.3rem}
+.viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
 </style></head><body>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
@@ -91,12 +91,12 @@ const store=()=>{try{localStorage.p10=JSON.stringify(g)}catch(e){}};
 let u=[],typed=[null,null],made=[false,false],n=[[0,0,0],[0,0,0]];
 const C=[['10-12',5],['Skip',10],['Wild',20]];
 const pts=i=>made[i]?0:typed[i]??50+C.reduce((a,c,k)=>a+c[1]*n[i][k],0);
-const show=i=>{$('c'+i).setAttribute('aria-pressed',made[i]);$('c'+i).textContent=made[i]?'✓ Made it!':'Made phase';
+const show=i=>{$('c'+i).setAttribute('aria-pressed',made[i]);$('c'+i).textContent=made[i]?'✓ Made\u00a0it!':'Made phase';
  $('v'+i).value=pts(i);$('v'+i).disabled=made[i];
  document.querySelectorAll(`[data-i="${i}"]`).forEach(b=>{const k=+b.dataset.k;b.disabled=made[i];b.querySelector('small').textContent='× '+(made[i]?0:n[i][k])});};
 const set=(i,m,counts,t=null)=>{made[i]=m;n[i]=[...counts];typed[i]=t;show(i)};
 const keep=i=>{const m=made[i],c=[...n[i]],t=typed[i];u.push(()=>set(i,m,c,t))};
-$('pl').innerHTML=[0,1].map(i=>`<div class="p"><div class="top"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div></div><div class="ph" id="h${i}"><div class="pt" id="t${i}"></div><div class="viz" id="k${i}" role="img"></div></div><button class="made" id="c${i}"></button><div class="pts">${C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')}<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label></div></div>`).join('');
+$('pl').innerHTML=[0,1].map(i=>`<div class="p"><div class="top"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div></div><div class="ph" id="h${i}"><div class="hd"><div class="pt" id="t${i}"></div><button class="made" id="c${i}"></button></div><div class="viz" id="k${i}" role="img"></div></div><div class="pts">${C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')}<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label></div></div>`).join('');
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return;keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i)});
 // groups per phase, as type + card count: s=set (box), r=run (no box), c=one color (dashed box), x=run in one color (dashed box)
 // groups of a kind count up side by side: sets show 1s, 2s, 3s..., runs 1-5, 2-6..., colors red, blue...; each tick moves all up one

@@ -30,6 +30,8 @@ with real cards on a table, mostly on an iPhone.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
+- Made phase button in the top right of each phase card, and big scoring buttons
+  (10-12, Skip, Wild, this hand) that take the rest of each player's panel
 - Tap "this hand" to type a score
 - Undo, Save hand, New game (tap twice), Phases view
 
