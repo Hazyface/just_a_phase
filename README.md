@@ -1,4 +1,4 @@
-# Our Phase 10
+# Just a Phase
 
 Play it here: https://hazyface.github.io/just_a_phase/
 
@@ -31,7 +31,7 @@ with real cards on a table, mostly on an iPhone.
   with numbers and no fill; one-color groups are filled with color and have no numbers.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
-- Top bar: "Our Phase 10" on the left, a menu (three lines) on the right. The menu's one
+- Top bar: "Just a Phase" on the left, a menu (three lines) on the right. The menu's one
   item, Check for update, loads a newer version from GitHub if there is one (keeping the
   saved game and the hand being entered) or says "Up to date". The app also checks by
   itself when it opens, comes back to the front, and every 10 minutes, and puts a small
