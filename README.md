@@ -16,7 +16,9 @@ with real cards on a table, mostly on an iPhone.
 ## Keep
 
 - Our 10 custom phases, each using all 10 cards
-- Landscape and portrait layouts that fill the screen
+- Landscape and portrait layouts that fill the screen. On big landscape screens (an iPad),
+  the scoring buttons sit two by two, and the phase number, phase name, Made phase button
+  and bottom buttons are bigger.
 - Popping phase numbers (a compact circle) and the bright colorful look
 - Dark mode, always on: dark panels and background, with the bright phase colors and cards on top
 - Example cards inside each phase card: always one row of 10, shaped like playing cards.
