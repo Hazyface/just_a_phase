@@ -17,9 +17,13 @@ with real cards on a table, mostly on an iPhone.
 
 - Our 10 custom phases, each using all 10 cards
 - Landscape and portrait layouts that fill the screen
-- Big popping phase numbers and the bright colorful look
+- Popping phase numbers (a compact circle) and the bright colorful look
 - Dark mode, always on: dark panels and background, with the bright phase colors and cards on top
-- Example card row per player (oval = set, line = run, dashed = one color)
+- Example cards inside each phase card, shaped like playing cards (oval = set, line = run,
+  dashed = one color). They change every half second to show every way to make the phase:
+  sets count through 1 to 12, runs slide along (1-5, 2-6, 3-7, ...), and one-color groups turn
+  red, blue, green and yellow. Sets and runs are white cards with numbers and no color;
+  one-color groups are colored cards with no numbers. Phase 10's run in one color shows both.
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
 - Tap "this hand" to type a score
 - Undo, Save hand, New game (tap twice), Phases view
