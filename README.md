@@ -1,10 +1,12 @@
 # Our Phase 10
 
-Live artifact: https://claude.ai/artifact/E94Jf7kUaAtoVSqrF5iPQ8
-Artifact slug: 6a66ca07-072c-4e83-b52e-bb8977cf14fd
+Play it here: https://hazyface.github.io/just_a_phase/
 
-`index.html` is the whole app. The first commit is the live artifact exactly as it was
-(version 1796436117-4e96), with no changes.
+Code: https://github.com/Hazyface/just_a_phase
+
+`index.html` is the whole app. It started as a Claude artifact
+(https://claude.ai/artifact/E94Jf7kUaAtoVSqrF5iPQ8, version 1796436117-4e96). The artifact is no
+longer updated: GitHub Pages is its home now.
 
 ## What it is
 
@@ -23,6 +25,9 @@ with real cards on a table, mostly on an iPhone.
 
 ## Saved scores
 
+Games are saved on the device, in the browser you play in. Safari and a Home Screen icon
+each keep their own copy, so play from one place. A Home Screen icon keeps games longest.
+
 Do not break saved scores. They are in localStorage key `p10`:
 
 ```
@@ -34,9 +39,24 @@ Do not break saved scores. They are in localStorage key `p10`:
 - `n` = [10-12, skip, wild] counts
 - `t` = typed score or null
 
+## Restore link
+
+If a game is lost, a link can put the totals back:
+
+```
+https://hazyface.github.io/just_a_phase/#load-<score 1>-<phase 1>-<score 2>-<phase 2>
+```
+
+Phase is the phase the player is on (1 to 10, or 11 when all 10 are done). The link only loads
+into an empty game, and only once per device (it remembers the link in localStorage key
+`p10load`), so it never overwrites a game in progress. The loaded game is made of filler
+hands: one per phase made, then one hand with the typed totals.
+
+Restore of the 2026-12-05 game (Aaron 430 on Phase 7, Corrina 575 on Phase 6):
+https://hazyface.github.io/just_a_phase/#load-430-7-575-6
+
 ## Publishing
 
-- Publish changes only to the artifact above. Never create a new artifact.
-- Read the artifact's current version first and use it as the base version.
+- Push to `main` on Hazyface/just_a_phase. GitHub Pages serves `index.html` from there.
 - Don't change behavior or design unless asked.
 - Never use em dashes, in the app or in these notes.

@@ -132,6 +132,19 @@ let armed;
 $('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];u=[];clear();store();draw()};
 const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s)};
 $('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
-clear();draw();
+// restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>, loads only into an empty game, once per link
+const toast=t=>{$('msg').textContent=t;setTimeout(draw,2500)};
+const load=()=>{const m=/^#load-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;
+ const s=[+m[1],+m[3]],p=[m[2]-1,m[4]-1];if(p.some(x=>x<0||x>10))return;
+ let seen;try{seen=localStorage.p10load==m[0]}catch(e){}
+ if(seen)return;
+ if(g.hands.length)return toast('Start a New game first');
+ const h=[];for(let k=0;k<Math.max(...p);k++)h.push(p.map(x=>k<x?{v:0,c:true,n:[0,0,0],t:null}:{v:0,c:false,n:[0,0,0],t:0}));
+ if(s[0]||s[1])h.push(s.map(v=>({v,c:false,n:[0,0,0],t:v})));
+ g.hands=h;u=[];clear();store();try{localStorage.p10load=m[0]}catch(e){}
+ draw();toast('Game loaded!')};
+addEventListener('hashchange',load);
+try{navigator.storage.persist().catch(()=>{})}catch(e){}
+clear();draw();load();
 </script>
 </body></html>
