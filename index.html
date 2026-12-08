@@ -63,6 +63,15 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 #log{display:none}
 #P:not([hidden])+#bar #save,#P:not([hidden])+#bar #undo,#P:not([hidden])+#bar #reset{display:none}
 #bar{margin-top:auto}
+dialog{margin:max(12px,env(safe-area-inset-top)) auto auto;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:0;background:#17102f;color:#f1ecff;box-shadow:0 10px 40px #000a}
+dialog::backdrop{background:#000a}
+#ld>div{padding:16px;display:grid;gap:12px}#ld h2{font-size:1.5rem;outline:none}#ld p{line-height:1.3;opacity:.85}
+#lps{display:grid;gap:10px}.lp{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px;border-radius:14px;background:#2c2163}.lp+.lp{background:#45173f}
+.lp b{grid-column:1/-1;font-size:1.3rem}.lp label{display:grid;gap:4px;position:relative}
+.lp input,.lp select{font:700 1.5rem Fredoka,ui-rounded,system-ui,sans-serif;width:100%;min-height:50px;padding:6px 12px;border:0;border-radius:12px;background:#17102f;color:#fff;-webkit-appearance:none;appearance:none}
+.lp label:last-of-type::after{content:'▾';position:absolute;right:12px;bottom:13px;font-size:1.2rem;pointer-events:none}
+.lb{display:flex;gap:8px}.lb button{flex:1;min-height:50px;font-size:1.2rem}#lgo{background:#ffd60a;color:#2b1166}
+@media (orientation:landscape){dialog{width:min(640px,calc(100% - 24px))}#lps{grid-template-columns:1fr 1fr}}
 @media (orientation:portrait){
 #pl{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(min-content,1fr))}
 #S{overflow:auto}
@@ -87,7 +96,8 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 .viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
 </style></head><body>
-<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="chk">Check for update</button></div></nav>
+<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button></div></nav>
+<dialog id="ld" aria-labelledby="ldh"><div><h2 id="ldh" tabindex="-1" autofocus>Load a game</h2><p id="ldt"></p><div id="lps"></div><div class="lb"><button id="lno">Cancel</button><button id="lgo">Load game</button></div></div></dialog>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
 <section id="P" hidden><ol><li style="--c:#00a86b"><b>1</b>5 pairs</li><li style="--c:#0096c7"><b>2</b>5 of one color + 5 of another color</li><li style="--c:#3a6df0"><b>3</b>2 sets of 3 + run of 4</li><li style="--c:#6a4cff"><b>4</b>2 runs of 5</li><li style="--c:#9b3fe0"><b>5</b>1 set of 4 + 2 sets of 3</li><li style="--c:#d6338a"><b>6</b>7 of one color + set of 3</li><li style="--c:#e8384f"><b>7</b>Run of 7 + set of 3</li><li style="--c:#f06a1d"><b>8</b>2 sets of 5</li><li style="--c:#c98600"><b>9</b>Run of 10</li><li style="--c:#d81b60"><b>10</b>Run of 5 in one color + set of 5</li></ol></section>
 <div id="bar"><button id="tS" aria-pressed="true">Score</button><button id="tP" aria-pressed="false">Phases</button><button id="undo">Undo</button><button id="save">Save hand</button><button id="reset">New game</button><span id="log"></span></div>
@@ -120,8 +130,9 @@ const P=[...document.querySelectorAll('ol li')];
 P.forEach((l,p)=>{l.innerHTML=`<b>${p+1}</b><div class="lt">${L[p]}<div class="viz" role="img" aria-label="${L[p]}"></div></div>`});
 const list=()=>P.forEach((l,p)=>{l.querySelector('.viz').innerHTML=viz(p)});
 setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)k.innerHTML=viz(+k.dataset.p)});else list()},500);
+const tot=()=>[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
 function draw(){
- const t=[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
+ const t=tot();
  t.forEach((x,i)=>{$('n'+i).value=g.names[i];$('s'+i).textContent=x.s;const h=$('h'+i),n=Math.min(x.p,9);h.style.background=document.querySelectorAll('ol li')[n].style.getPropertyValue('--c');
   const key=x.p<10?x.p+1:'✓';
   if(h.dataset.n!=key){h.dataset.n=key;$('t'+i).innerHTML='<b class="num new">'+key+'</b><div>'+(x.p<10?'<small>Phase</small>'+L[n]:'All 10 done')+'</div>';}
@@ -147,14 +158,15 @@ const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-presse
 $('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
 // restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>, loads only into an empty game, once per link
 const toast=t=>{$('msg').textContent=t;setTimeout(draw,2500)};
+// a game made of filler hands: one per phase made (p = phases made), then one hand with the typed totals
+const fill=(s,p)=>{const h=[];for(let k=0;k<Math.max(...p);k++)h.push(p.map(x=>k<x?{v:0,c:true,n:[0,0,0],t:null}:{v:0,c:false,n:[0,0,0],t:0}));
+ if(s[0]||s[1])h.push(s.map(v=>({v,c:false,n:[0,0,0],t:v})));return h};
 const load=()=>{const m=/^#load-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;
  const s=[+m[1],+m[3]],p=[m[2]-1,m[4]-1];if(p.some(x=>x<0||x>10))return;
  let seen;try{seen=localStorage.p10load==m[0]}catch(e){}
  if(seen)return;
  if(g.hands.length)return toast('Start a New game first');
- const h=[];for(let k=0;k<Math.max(...p);k++)h.push(p.map(x=>k<x?{v:0,c:true,n:[0,0,0],t:null}:{v:0,c:false,n:[0,0,0],t:0}));
- if(s[0]||s[1])h.push(s.map(v=>({v,c:false,n:[0,0,0],t:v})));
- g.hands=h;u=[];clear();store();try{localStorage.p10load=m[0]}catch(e){}
+ g.hands=fill(s,p);u=[];clear();store();try{localStorage.p10load=m[0]}catch(e){}
  draw();toast('Game loaded!')};
 addEventListener('hashchange',load);
 // updates: compare this page's style and script with the copy on GitHub
@@ -168,6 +180,17 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 const menu=o=>{$('mnu').hidden=!o;$('menu').setAttribute('aria-expanded',o)};
 $('menu').onclick=e=>{e.stopPropagation();menu($('mnu').hidden)};
 document.addEventListener('click',e=>{if(!$('mnu').hidden&&!$('mnu').contains(e.target))menu(false)});
+// Load a game (menu): type each player's score and phase; replaces the game, and Undo right after brings the old one back
+$('lps').innerHTML=[0,1].map(i=>`<div class="lp"><b id="lnm${i}"></b><label>Score<input id="ls${i}" type="number" inputmode="numeric" min="0" step="5"></label><label>Phase<select id="lph${i}">${Array.from({length:11},(_,p)=>`<option value="${p}">${p<10?p+1:'All done'}</option>`).join('')}</select></label></div>`).join('');
+$('ldb').onclick=()=>{menu(false);const t=tot();[0,1].forEach(i=>{$('lnm'+i).textContent=g.names[i];$('ls'+i).value=t[i].s;$('lph'+i).value=Math.min(t[i].p,10)});
+ $('ldt').textContent="Type each player's score and the phase they're on."+(g.hands.length?' This replaces the game on this phone. Tap Undo right after to get it back.':'');$('ld').showModal()};
+[0,1].forEach(i=>{$('ls'+i).onfocus=e=>e.target.select()});
+$('lno').onclick=()=>$('ld').close();
+$('ld').onclick=e=>{if(e.target==$('ld'))$('ld').close()};
+$('lgo').onclick=()=>{const s=[0,1].map(i=>Math.max(0,Math.round(+$('ls'+i).value||0))),p=[0,1].map(i=>+$('lph'+i).value),t=tot();$('ld').close();
+ if([0,1].every(i=>s[i]==t[i].s&&p[i]==Math.min(t[i].p,10)))return;
+ const old=g.hands,cur=[0,1].map(i=>[made[i],[...n[i]],typed[i]]);
+ g.hands=fill(s,p);clear();u=[()=>{g.hands=old;cur.forEach((c,i)=>set(i,...c));store();draw()}];store();tab(true);draw();toast('Game loaded!')};
 // Check for update: loads a newer version at once; the hand being entered waits in sessionStorage across the reload
 const say=(t,ms)=>{const c=$('chk');c.textContent=t;c.disabled=!ms;if(ms)setTimeout(()=>{c.textContent='Check for update';c.disabled=false;menu(false)},ms)};
 $('chk').onclick=()=>{say('Checking...');fresh().then(isNew=>{if(!isNew){$('menu').classList.remove('new');return say('Up to date',1500)}say('Updating...');

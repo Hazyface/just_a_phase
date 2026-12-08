@@ -31,8 +31,11 @@ with real cards on a table, mostly on an iPhone.
   with numbers and no fill; one-color groups are filled with color and have no numbers.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
-- Top bar: "Just a Phase" on the left, a menu (three lines) on the right. The menu's one
-  item, Check for update, loads a newer version from GitHub if there is one (keeping the
+- Top bar: "Just a Phase" on the left, a menu (three lines) on the right, with two items.
+- Load a game (menu): type each player's score and phase to put a game back, for example
+  after a lost save or on a new Home Screen icon. It starts filled in with the current
+  game, replaces the game on this device, and Undo right after brings the old one back.
+- Check for update (menu): loads a newer version from GitHub if there is one (keeping the
   saved game and the hand being entered) or says "Up to date". The app also checks by
   itself when it opens, comes back to the front, and every 10 minutes, and puts a small
   green dot on the menu icon when a newer version is waiting. The check compares the
@@ -63,7 +66,8 @@ Do not break saved scores. They are in localStorage key `p10`:
 
 ## Restore link
 
-If a game is lost, a link can put the totals back:
+If a game is lost, the menu's Load a game is the easy way to put it back. A link can also
+put the totals back:
 
 ```
 https://hazyface.github.io/just_a_phase/#load-<score 1>-<phase 1>-<score 2>-<phase 2>
