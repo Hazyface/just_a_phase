@@ -31,7 +31,8 @@ with real cards on a table, mostly on an iPhone.
   with dark numbers; one-color groups are filled with color and have no numbers.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
-- Top bar: "Just a Phase" on the left, a menu (three lines) on the right, with two items.
+- Top bar: "Just a Phase" on the left, a menu (three lines) on the right: Load a game, Check
+  for update, History, Sound and Keep screen awake.
 - Load a game (menu): type each player's score and phase to put a game back, for example
   after a lost save or on a new Home Screen icon. It starts filled in with the current
   game, replaces the game on this device, and Undo right after brings the old one back.
@@ -41,6 +42,7 @@ with real cards on a table, mostly on an iPhone.
   green dot on the menu icon when a newer version is waiting. The check compares the
   page's style and script with GitHub's copy, so a change only to the HTML outside them
   won't count as an update.
+- History (menu): opens the history page in a new tab (see History below).
 - Sounds, made the same way as Farkler's (synthesized with Web Audio, nothing to download), and
   simple: a click for plain buttons, one fixed sound each for 10-12, Skip and Wild, a
   level-up for Made phase, a cash register for Save hand, a slide down for Undo, a chime for
@@ -96,8 +98,32 @@ hands: one per phase made, then one hand with the typed totals.
 Restore of the 2026-12-05 game (Aaron 430 on Phase 7, Corrina 575 on Phase 6):
 https://hazyface.github.io/just_a_phase/#load-430-7-575-6
 
+## History
+
+https://hazyface.github.io/just_a_phase/history/ shows every version with visible changes to
+the interface (not changes only to the menu), on an iPhone and an iPad in portrait and
+landscape. Every picture shows the same sample game, so they differ only where the app changed.
+
+- `history/revisions.json` lists the versions, oldest first.
+- `history/shots/<id>/` holds each version's four pictures (WebP).
+- `history/early/` keeps artifact stages 1 to 4, from before the move to code (stage 5 is the
+  first commit). They're saved as `.txt` so the site never runs them: an old version served
+  from the same site would share the saved game and could overwrite it.
+- `history/shoot.js` makes the pictures (Node and Playwright).
+
+When a change visibly changes the interface, add it to the history in the same pull request:
+
+1. Commit the change.
+2. Add an entry to `history/revisions.json`: id, title, date and commit of that change, source
+   `git:<commit>`, a short note, and `"view": "phases"` if what changed is the Phases view.
+3. Run `node history/shoot.js <id> git:<commit>` (add `phases` for the Phases view), or
+   `node history/shoot.js all` to make every picture again. Commit the pictures.
+
 ## Publishing
 
-- Push to `main` on Hazyface/just_a_phase. GitHub Pages serves `index.html` from there.
+- Every change goes out as a pull request on Hazyface/just_a_phase, with preview screenshots.
+  When it's approved, merge it with a merge commit (not squash, so the commit ids in the
+  history stay right). GitHub deletes the branch, and GitHub Pages serves `index.html` from
+  `main`.
 - Don't change behavior or design unless asked.
 - Never use em dashes, in the app or in these notes.

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Our Phase 10</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1c1e;--card:#fff;--mute:#6b6b70}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#f2f2f4;--card:#212125;--mute:#a0a0a8}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:22px system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:16px;max-width:640px;margin:0 auto}
+h1{font-size:2rem;margin-bottom:4px}p{color:var(--mute);font-size:1rem;margin-bottom:12px}
+ol{list-style:none;padding:0;flex:1;display:flex;flex-direction:column;gap:6px}
+li{flex:1;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:10px;line-height:1.25;padding:8px 12px;font-weight:600;border-left:6px solid var(--c)}
+b{min-width:1.6em;font-size:1.8rem;color:var(--c);text-align:center}
+</style></head><body>
+<style>
+nav{display:flex;gap:8px;margin-bottom:12px}
+button,input{font:inherit;color:inherit;border-radius:10px;border:2px solid #8886;background:var(--card);padding:10px;min-width:0}
+button{font-weight:600;cursor:pointer}nav button{flex:1}
+button[aria-pressed=true]{background:#2f74d0;border-color:#2f74d0;color:#fff}
+[hidden]{display:none!important}#P:not([hidden]){display:flex;flex-direction:column;flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:center}
+.p input{width:100%;text-align:center}
+.score{font-size:2.6rem;font-weight:700}.ph{min-height:6em;font-size:1.8rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+#P li{font-size:1.4em}
+.ph span{display:block;font-size:2rem;font-weight:800;white-space:nowrap;margin-bottom:4px}
+.wide{width:100%;margin-top:8px}#msg{text-align:center;font-weight:700;margin:10px 0}
+#log{color:var(--mute);font-size:.85rem;margin-top:10px;text-align:center}
+</style>
+<nav><button id="tS" aria-pressed="true">Score</button><button id="tP" aria-pressed="false">Phases</button></nav>
+<section id="S"><div class="two" id="pl"></div>
+<button class="wide" id="save">Save hand</button><div id="msg"></div>
+<div class="two"><button id="undo">Undo hand</button><button id="reset">New game</button></div><div id="log"></div></section>
+<section id="P" hidden><h1>Our Phase 10</h1><p>All 10 cards, easier to harder</p>
+<ol>
+<li style="--c:#2e9e4f"><b>1</b>5 pairs</li>
+<li style="--c:#2e9e4f"><b>2</b>5 of one color + 5 of another color</li>
+<li style="--c:#2e9e4f"><b>3</b>2 sets of 3 + run of 4</li>
+<li style="--c:#d39b00"><b>4</b>2 runs of 5</li>
+<li style="--c:#d39b00"><b>5</b>1 set of 4 + 2 sets of 3</li>
+<li style="--c:#d39b00"><b>6</b>7 of one color + set of 3</li>
+<li style="--c:#2f74d0"><b>7</b>Run of 7 + set of 3</li>
+<li style="--c:#2f74d0"><b>8</b>2 sets of 5</li>
+<li style="--c:#d6433b"><b>9</b>Run of 10</li>
+<li style="--c:#d6433b"><b>10</b>Run of 5 in one color + set of 5</li>
+</ol>
+</section>
+<script>
+const $=i=>document.getElementById(i),L=[...document.querySelectorAll('ol li')].map(l=>l.lastChild.textContent);
+let g={names:['Aaron','Corrina'],hands:[]};
+try{g=JSON.parse(localStorage.p10)||g}catch(e){}
+g.names=g.names.map((n,i)=>n=='Player '+(i+1)?['Aaron','Corrina'][i]:n);
+const store=()=>{try{localStorage.p10=JSON.stringify(g)}catch(e){}};
+$('pl').innerHTML=[0,1].map(i=>`<div class="p"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div><div class="ph" id="h${i}"></div><button id="c${i}" aria-pressed="false">Made phase</button><input id="v${i}" type="number" inputmode="numeric" min="0" step="5" placeholder="Points" aria-label="Points"></div>`).join('');
+function draw(){
+ const t=[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
+ t.forEach((x,i)=>{$('n'+i).value=g.names[i];$('s'+i).textContent=x.s;const h=$('h'+i),n=Math.min(x.p,9);h.style.color=document.querySelectorAll('ol li')[n].style.getPropertyValue('--c');
+  h.innerHTML=x.p<10?'<span>Phase '+(x.p+1)+'</span>'+L[n]:'All 10 done';});
+ const done=[0,1].filter(i=>t[i].p>=10);let m='';
+ if(done.length==1)m=g.names[done[0]]+' wins!';
+ if(done.length==2)m=t[0].s==t[1].s?'Tie! Replay phase 10':g.names[t[0].s<t[1].s?0:1]+' wins!';
+ $('msg').textContent=m;$('save').disabled=done.length>0;
+ $('log').textContent=g.hands.length?'Hands played: '+g.hands.length:'';
+}
+[0,1].forEach(i=>{
+ $('n'+i).onchange=e=>{g.names[i]=e.target.value.trim()||['Aaron','Corrina'][i];store();draw()};
+ $('c'+i).onclick=e=>e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!='true');
+});
+const clear=()=>[0,1].forEach(i=>{$('v'+i).value='';$('c'+i).setAttribute('aria-pressed','false')});
+$('save').onclick=()=>{g.hands.push([0,1].map(i=>({v:Math.max(0,+$('v'+i).value||0),c:$('c'+i).getAttribute('aria-pressed')=='true'})));clear();store();draw()};
+$('undo').onclick=()=>{g.hands.pop();store();draw()};
+let armed;
+$('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];clear();store();draw()};
+const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s)};
+$('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
+draw();
+</script>
+</body></html>
