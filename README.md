@@ -55,6 +55,10 @@ with real cards on a table, mostly on an iPhone.
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
 - Made phase button in the top right of each phase card, and big scoring buttons
   (10-12, Skip, Wild, this hand) that take the rest of each player's panel
+- Save hand needs someone to have tapped Made phase first (whoever goes out has made their
+  phase). Until then it's dimmed, and tapping it says "Tap Made phase first". So an extra tap
+  can't add a hand of 50s, and a second tap right after saving does nothing. After a save, a
+  note shows what each player got (Aaron +0, Corrina +85), and Undo takes the hand back.
 - Tap "this hand" to type a score
 - Undo, Save hand, New game (tap twice), Phases view (the list of all 10 phases, each with
   the same cycling cards as the game; it scrolls)

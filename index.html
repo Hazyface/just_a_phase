@@ -33,7 +33,8 @@ section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #save{flex:1;background:#ffd60a;color:#2b1166;font-size:1.2rem}
 #log{font-size:.8rem;white-space:nowrap}
 #msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);background:#ffd60a;color:#2b1166;font-size:2rem;font-weight:700;padding:14px 26px;border-radius:20px;box-shadow:0 8px 30px #0007;text-align:center;pointer-events:none}
-#msg:empty{display:none}
+#msg:empty{display:none}#msg small{display:block;font-size:.55em;margin-top:6px}
+#save.wait{opacity:.45}
 ol{list-style:none;flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);grid-auto-flow:column;align-content:start;gap:6px}
 li{display:flex;align-items:center;gap:10px;background:var(--c);border-radius:14px;padding:8px 12px;font-weight:700;line-height:1.1;font-size:clamp(1rem,min(6vh,2.8vw),1.7rem)}
 li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center;flex:none}
@@ -148,7 +149,8 @@ const play=(k,...a)=>{if(soundOn())try{SND[k](...a)}catch(e){}};
 let u=[],typed=[null,null],made=[false,false],n=[[0,0,0],[0,0,0]];
 const C=[['10-12',5],['Skip',10],['Wild',20]];
 const pts=i=>made[i]?0:typed[i]??50+C.reduce((a,c,k)=>a+c[1]*n[i][k],0);
-const show=i=>{$('c'+i).setAttribute('aria-pressed',made[i]);$('c'+i).textContent=made[i]?'✓ Made\u00a0it!':'Made phase';
+const ready=()=>made[0]||made[1];
+const show=i=>{$('save').classList.toggle('wait',!ready());$('c'+i).setAttribute('aria-pressed',made[i]);$('c'+i).textContent=made[i]?'✓ Made\u00a0it!':'Made phase';
  $('v'+i).value=pts(i);$('v'+i).disabled=made[i];
  document.querySelectorAll(`[data-i="${i}"]`).forEach(b=>{const k=+b.dataset.k;b.disabled=made[i];b.querySelector('small').textContent='× '+(made[i]?0:n[i][k])});};
 const set=(i,m,counts,t=null)=>{made[i]=m;n[i]=[...counts];typed[i]=t;show(i)};
@@ -188,14 +190,20 @@ function draw(){
 [0,1].forEach(i=>{const v=$('v'+i);v.onfocus=()=>v.select();
  v.onchange=()=>{keep(i);typed[i]=v.value===''?null:Math.max(0,+v.value||0);show(i)};});
 const clear=()=>[0,1].forEach(i=>set(i,false,[0,0,0]));
-$('save').onclick=()=>{g.hands.push([0,1].map(i=>({v:pts(i),c:made[i],n:made[i]?[0,0,0]:[...n[i]],t:made[i]?null:typed[i]})));clear();u=[];store();draw();play($('msg').textContent?'win':'save')};
+// Save hand: whoever went out made their phase, so a hand needs at least one Made phase. That also stops
+// an extra tap from adding a hand of 50s, and a tap just after saving is ignored so the note stays up.
+let savedAt=0;
+$('save').onclick=()=>{if(Date.now()-savedAt<1500)return;if(!ready()){play('full');return toast('Tap Made phase first')}
+ const add=[0,1].map(pts);savedAt=Date.now();
+ g.hands.push([0,1].map(i=>({v:add[i],c:made[i],n:made[i]?[0,0,0]:[...n[i]],t:made[i]?null:typed[i]})));clear();u=[];store();draw();
+ if($('msg').textContent)play('win');else{play('save');toast('Hand saved!',...[0,1].map(i=>g.names[i]+' +'+add[i]))}};
 $('undo').onclick=()=>{if(u.length){play('undo');return u.pop()()}const h=g.hands.pop();if(!h)return;play('undo');h.forEach((p,i)=>set(i,p.c,p.n||[0,0,0],p.t??null));store();draw()};
 let armed;
 $('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return play('tap')}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];u=[];clear();store();draw();play('fresh')};
 const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s);if(!s)list()};
 $('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
 // restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>, loads only into an empty game, once per link
-const toast=t=>{$('msg').textContent=t;setTimeout(draw,2500)};
+let tt;const toast=(t,...lines)=>{const m=$('msg');m.textContent=t;lines.forEach(l=>m.append(Object.assign(document.createElement('small'),{textContent:l})));clearTimeout(tt);tt=setTimeout(draw,2500)};
 // a game made of filler hands: one per phase made (p = phases made), then one hand with the typed totals
 const fill=(s,p)=>{const h=[];for(let k=0;k<Math.max(...p);k++)h.push(p.map(x=>k<x?{v:0,c:true,n:[0,0,0],t:null}:{v:0,c:false,n:[0,0,0],t:0}));
  if(s[0]||s[1])h.push(s.map(v=>({v,c:false,n:[0,0,0],t:v})));return h};
