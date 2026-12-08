@@ -16,7 +16,7 @@ nav button{background:#ffffff33;color:#fff}
 #menu.new::after{content:'';position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#18b46b;box-shadow:0 0 0 2px #2a0d40}
 #mnu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:220px;padding:6px;border-radius:14px;background:#17102f;box-shadow:0 10px 30px #0008}
 #mnu button{width:100%;min-height:44px;text-align:left;background:none;color:#fff;font-size:1.1rem;padding:8px 12px}#mnu button:active{background:#ffffff1a}
-#awk{display:flex;justify-content:space-between;gap:16px}#awk span{color:#ffffff80}#awk[aria-checked=true] span{color:#18b46b}
+.sw{display:flex;justify-content:space-between;gap:16px}.sw span{color:#ffffff80}.sw[aria-checked=true] span{color:#18b46b}
 button[aria-pressed=true]{background:#ffd60a;color:#2b1166}
 section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #pl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -97,7 +97,7 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 .viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
 </style></head><body>
-<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button><button id="awk" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
+<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button><button id="snd" class="sw" role="switch" aria-checked="true">Sound<span>On</span></button><button id="awk" class="sw" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
 <dialog id="ld" aria-labelledby="ldh"><div><h2 id="ldh" tabindex="-1" autofocus>Load a game</h2><p id="ldt"></p><div id="lps"></div><div class="lb"><button id="lno">Cancel</button><button id="lgo">Load game</button></div></div></dialog>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
 <section id="P" hidden><ol><li style="--c:#00a86b"><b>1</b>5 pairs</li><li style="--c:#0096c7"><b>2</b>5 of one color + 5 of another color</li><li style="--c:#3a6df0"><b>3</b>2 sets of 3 + run of 4</li><li style="--c:#6a4cff"><b>4</b>2 runs of 5</li><li style="--c:#9b3fe0"><b>5</b>1 set of 4 + 2 sets of 3</li><li style="--c:#d6338a"><b>6</b>7 of one color + set of 3</li><li style="--c:#e8384f"><b>7</b>Run of 7 + set of 3</li><li style="--c:#f06a1d"><b>8</b>2 sets of 5</li><li style="--c:#c98600"><b>9</b>Run of 10</li><li style="--c:#d81b60"><b>10</b>Run of 5 in one color + set of 5</li></ol></section>
@@ -108,6 +108,42 @@ let g={names:['Aaron','Corrina'],hands:[]};
 try{g=JSON.parse(localStorage.p10)||g}catch(e){}
 g.names=g.names.map((n,i)=>n=='Player '+(i+1)?['Aaron','Corrina'][i]:n);
 const store=()=>{try{localStorage.p10=JSON.stringify(g)}catch(e){}};
+// sounds, made the same way as Farkler's: all synthesized with Web Audio, nothing to download.
+// On unless turned off in the menu, saved per device in p10sound. A sound can never stop the scorekeeping.
+let AC=null,probe=0;
+const soundOn=()=>{try{return localStorage.p10sound!='off'}catch(e){return true}};
+const ctx=()=>{if(!AC||AC.state=='closed')AC=new(window.AudioContext||window.webkitAudioContext)();
+ if(AC.state!='running')AC.resume().catch(()=>{});return AC};// Safari also says 'interrupted' after the iPad sleeps or a call
+// iOS only starts sound inside a tap, so every tap wakes it. A context woken from sleep can say 'running'
+// with its clock stopped: if the clock hasn't moved, drop it and the next sound starts a fresh one.
+const wakeAudio=()=>{if(!soundOn()||!(window.AudioContext||window.webkitAudioContext))return;if(!AC)return void ctx();if(AC.state!='running')AC.resume().catch(()=>{});
+ const c=AC,t=c.currentTime,id=++probe;setTimeout(()=>{if(id!=probe||c!=AC||c.state=='running'&&c.currentTime>t)return;AC=null;try{c.close().catch(()=>{})}catch(e){}},400)};
+function tone(o){const c=ctx(),t=c.currentTime+(o.delay||0),dur=o.dur||.15,osc=c.createOscillator(),gn=c.createGain();
+ osc.type=o.type||'triangle';osc.frequency.setValueAtTime(o.freq,t);if(o.slide)osc.frequency.exponentialRampToValueAtTime(o.slide,t+dur);
+ gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(o.vol??.22,t+.008);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ osc.connect(gn);gn.connect(c.destination);osc.start(t);osc.stop(t+dur+.03)}
+function noise(dur,vol,delay,freq,type){const c=ctx(),t=c.currentTime+(delay||0),len=Math.max(1,Math.floor(c.sampleRate*dur)),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=c.createBufferSource(),f=c.createBiquadFilter(),gn=c.createGain();src.buffer=buf;f.type=type||'bandpass';f.frequency.value=freq||1600;f.Q.value=1.2;gn.gain.value=vol??.15;
+ src.connect(f);f.connect(gn);gn.connect(c.destination);src.start(t)}
+const run=(fs,gap,dur,type,vol,d=0)=>fs.forEach((f,i)=>tone({freq:f,dur,delay:d+i*gap,type,vol}));
+const sparkle=(d=0)=>{run([1319,1760,2093],.05,.13,'sine',.13,d);noise(.12,.03,d+.05,4000,'highpass')};
+const SND={
+ tap:()=>Math.random()<.5?tone({freq:600+Math.random()*300,dur:.05,type:'square',vol:.09}):tone({freq:800+Math.random()*400,dur:.05,type:'sine',vol:.1}),
+ // one fixed sound per scoring button (10-12, Skip, Wild), so the table learns them by ear
+ card:k=>[()=>tone({freq:784,dur:.12,type:'sine',vol:.2}),()=>run([1047,1319],.075,.12,'triangle',.19),()=>{run([1047,1319,1568],.075,.13,'triangle',.19);sparkle(.24)}][k](),
+ full:()=>tone({freq:150,dur:.2,type:'square',vol:.1}),
+ made:()=>{run([523,784,1047,1568],.055,.1,'square',.11);sparkle(.26)},
+ undo:()=>tone({freq:520,slide:300,dur:.14,type:'sine',vol:.16}),
+ save:()=>{tone({freq:1245,dur:.07,type:'square',vol:.14});noise(.05,.1,0,3000,'highpass');// the cash register
+  tone({freq:2093,dur:.5,delay:.07,type:'sine',vol:.2});tone({freq:3136,dur:.42,delay:.075,type:'sine',vol:.11});tone({freq:1568,dur:.5,delay:.08,type:'sine',vol:.12});
+  noise(.22,.07,.16,900,'lowpass');tone({freq:150,slide:96,dur:.3,delay:.16,type:'sine',vol:.12});
+  for(let i=0;i<3;i++)tone({freq:900+Math.random()*900,dur:.09,delay:.3+i*.045,type:'square',vol:.11})},
+ win:()=>{[[523,0],[659,.13],[784,.26],[1047,.39],[784,.6],[1047,.72]].forEach(([f,t])=>{tone({freq:f,dur:.3,delay:t,type:'triangle',vol:.22});tone({freq:f/2,dur:.3,delay:t,type:'sine',vol:.12})});
+  tone({freq:1319,dur:.9,delay:.95,type:'triangle',vol:.2});for(let i=0;i<18;i++)noise(.13,.045,1.1+Math.random(),1800+Math.random()*2600,'bandpass')},
+ fresh:()=>[523,659,784,1047].forEach(f=>tone({freq:f,dur:.55,type:'sine',vol:.11})),
+ loaded:()=>{SND.fresh();sparkle(.15)}};
+const play=(k,...a)=>{if(soundOn())try{SND[k](...a)}catch(e){}};
 let u=[],typed=[null,null],made=[false,false],n=[[0,0,0],[0,0,0]];
 const C=[['10-12',5],['Skip',10],['Wild',20]];
 const pts=i=>made[i]?0:typed[i]??50+C.reduce((a,c,k)=>a+c[1]*n[i][k],0);
@@ -117,7 +153,7 @@ const show=i=>{$('c'+i).setAttribute('aria-pressed',made[i]);$('c'+i).textConten
 const set=(i,m,counts,t=null)=>{made[i]=m;n[i]=[...counts];typed[i]=t;show(i)};
 const keep=i=>{const m=made[i],c=[...n[i]],t=typed[i];u.push(()=>set(i,m,c,t))};
 $('pl').innerHTML=[0,1].map(i=>`<div class="p"><div class="top"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div></div><div class="ph" id="h${i}"><div class="hd"><div class="pt" id="t${i}"></div><button class="made" id="c${i}"></button></div><div class="viz" id="k${i}" role="img"></div></div><div class="pts">${C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')}<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label></div></div>`).join('');
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return;keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i)});
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return play('full');keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i);play('card',+b.dataset.k)});
 // groups per phase, as type + card count: s=set, r=run, c=one color, x=run in one color; every group has a dashed box
 // groups of a kind count up side by side: sets show 1s, 2s, 3s..., runs 1-5, 2-6..., colors red, blue...; each tick moves all up one
 const V=['s2 s2 s2 s2 s2','c5 c5','s3 s3 r4','r5 r5','s4 s3 s3','c7 s3','r7 s3','s5 s5','r10','x5 s5'];
@@ -146,15 +182,15 @@ function draw(){
 }
 [0,1].forEach(i=>{
  $('n'+i).onchange=e=>{g.names[i]=e.target.value.trim()||['Aaron','Corrina'][i];store();draw()};
- $('c'+i).onclick=()=>{keep(i);made[i]=!made[i];show(i)};
+ $('c'+i).onclick=()=>{keep(i);made[i]=!made[i];show(i);play(made[i]?'made':'undo')};
 });
 [0,1].forEach(i=>{const v=$('v'+i);v.onfocus=()=>v.select();
  v.onchange=()=>{keep(i);typed[i]=v.value===''?null:Math.max(0,+v.value||0);show(i)};});
 const clear=()=>[0,1].forEach(i=>set(i,false,[0,0,0]));
-$('save').onclick=()=>{g.hands.push([0,1].map(i=>({v:pts(i),c:made[i],n:made[i]?[0,0,0]:[...n[i]],t:made[i]?null:typed[i]})));clear();u=[];store();draw()};
-$('undo').onclick=()=>{if(u.length)return u.pop()();const h=g.hands.pop();if(!h)return;h.forEach((p,i)=>set(i,p.c,p.n||[0,0,0],p.t??null));store();draw()};
+$('save').onclick=()=>{g.hands.push([0,1].map(i=>({v:pts(i),c:made[i],n:made[i]?[0,0,0]:[...n[i]],t:made[i]?null:typed[i]})));clear();u=[];store();draw();play($('msg').textContent?'win':'save')};
+$('undo').onclick=()=>{if(u.length){play('undo');return u.pop()()}const h=g.hands.pop();if(!h)return;play('undo');h.forEach((p,i)=>set(i,p.c,p.n||[0,0,0],p.t??null));store();draw()};
 let armed;
-$('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];u=[];clear();store();draw()};
+$('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return play('tap')}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];u=[];clear();store();draw();play('fresh')};
 const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s);if(!s)list()};
 $('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
 // restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>, loads only into an empty game, once per link
@@ -189,9 +225,9 @@ $('ldb').onclick=()=>{menu(false);const t=tot();[0,1].forEach(i=>{$('lnm'+i).tex
 $('lno').onclick=()=>$('ld').close();
 $('ld').onclick=e=>{if(e.target==$('ld'))$('ld').close()};
 $('lgo').onclick=()=>{const s=[0,1].map(i=>Math.max(0,Math.round(+$('ls'+i).value||0))),p=[0,1].map(i=>+$('lph'+i).value),t=tot();$('ld').close();
- if([0,1].every(i=>s[i]==t[i].s&&p[i]==Math.min(t[i].p,10)))return;
+ if([0,1].every(i=>s[i]==t[i].s&&p[i]==Math.min(t[i].p,10)))return play('tap');
  const old=g.hands,cur=[0,1].map(i=>[made[i],[...n[i]],typed[i]]);
- g.hands=fill(s,p);clear();u=[()=>{g.hands=old;cur.forEach((c,i)=>set(i,...c));store();draw()}];store();tab(true);draw();toast('Game loaded!')};
+ g.hands=fill(s,p);clear();u=[()=>{g.hands=old;cur.forEach((c,i)=>set(i,...c));store();draw()}];store();tab(true);draw();toast('Game loaded!');play('loaded')};
 // Check for update: loads a newer version at once; the hand being entered waits in sessionStorage across the reload
 const say=(t,ms)=>{const c=$('chk');c.textContent=t;c.disabled=!ms;if(ms)setTimeout(()=>{c.textContent='Check for update';c.disabled=false;menu(false)},ms)};
 $('chk').onclick=()=>{say('Checking...');fresh().then(isNew=>{if(!isNew){$('menu').classList.remove('new');return say('Up to date',1500)}say('Updating...');
@@ -206,6 +242,13 @@ const awk=()=>{$('awk').setAttribute('aria-checked',awake());$('awk').lastChild.
 $('awk').hidden=!navigator.wakeLock;awk();
 $('awk').onclick=()=>{try{localStorage.p10awake=awake()?'off':'on'}catch(e){}awk();if(awake())wake();else if(lock&&lock.release){lock.release();lock=null}};
 ['click','keydown'].forEach(t=>document.addEventListener(t,wake,true));document.addEventListener('visibilitychange',wake);wake();
+// Sound (menu), and a tap sound for the plain buttons
+const sw=()=>{$('snd').setAttribute('aria-checked',soundOn());$('snd').lastChild.textContent=soundOn()?'On':'Off'};
+$('snd').hidden=!(window.AudioContext||window.webkitAudioContext);sw();
+$('snd').onclick=()=>{try{localStorage.p10sound=soundOn()?'off':'on'}catch(e){}sw();play('tap')};
+['menu','tS','tP','chk','ldb','lno','awk'].forEach(id=>$(id).addEventListener('click',()=>play('tap')));
+['touchend','pointerup','keydown'].forEach(t=>document.addEventListener(t,wakeAudio,true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)AC.resume().catch(()=>{})});
 try{navigator.storage.persist().catch(()=>{})}catch(e){}
 clear();draw();load();
 try{const c=JSON.parse(sessionStorage.p10cur||'null');sessionStorage.removeItem('p10cur');if(c)[0,1].forEach(i=>set(i,c.made[i],c.n[i],c.typed[i]))}catch(e){}

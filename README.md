@@ -41,6 +41,12 @@ with real cards on a table, mostly on an iPhone.
   green dot on the menu icon when a newer version is waiting. The check compares the
   page's style and script with GitHub's copy, so a change only to the HTML outside them
   won't count as an update.
+- Sounds, made the same way as Farkler's (synthesized with Web Audio, nothing to download), and
+  simple: a click for plain buttons, one fixed sound each for 10-12, Skip and Wild, a
+  level-up for Made phase, a cash register for Save hand, a slide down for Undo, a chime for
+  New game and Load a game, and a fanfare with applause for a win. Sound (menu, on unless
+  turned off) is saved per device in localStorage key `p10sound`. On an iPhone, silent mode
+  mutes them.
 - Keep screen awake (menu, on unless turned off): keeps the screen on while the app is on
   screen, using the browser's screen wake lock. Safari grants it after a tap, so it starts
   with the first tap and comes back with the first tap after the app returns to the screen.
