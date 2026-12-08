@@ -125,5 +125,12 @@ When a change visibly changes the interface, add it to the history in the same p
   When it's approved, merge it with a merge commit (not squash, so the commit ids in the
   history stay right). GitHub deletes the branch, and GitHub Pages serves `index.html` from
   `main`.
+- Each pull request also updates the phone preview, a private claude.ai page at
+  https://claude.ai/artifact/HZ3FDv5c8oxCD7No64baPp (artifact slug
+  `860b6722-2795-4b93-a8c8-0addd46b016f`). Open it on the iPhone and turn it to see portrait and
+  landscape before the change goes live. Make it with `node tools/make-preview.js <branch>
+  preview.html` and publish that file over the same artifact, so the link never changes. The preview
+  has its own storage with the sample game (it never touches the real game), no update dot, and a
+  small yellow "Preview" tag at the top.
 - Don't change behavior or design unless asked.
 - Never use em dashes, in the app or in these notes.
