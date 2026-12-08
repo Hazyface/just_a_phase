@@ -32,7 +32,7 @@ with real cards on a table, mostly on an iPhone.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
 - Top bar: "Just a Phase" on the left, a menu (three lines) on the right: Load a game, Check
-  for update, History, Sound and Keep screen awake.
+  for update, Sound and Keep screen awake.
 - Load a game (menu): type each player's score and phase to put a game back, for example
   after a lost save or on a new Home Screen icon. It starts filled in with the current
   game, replaces the game on this device, and Undo right after brings the old one back.
@@ -42,7 +42,6 @@ with real cards on a table, mostly on an iPhone.
   green dot on the menu icon when a newer version is waiting. The check compares the
   page's style and script with GitHub's copy, so a change only to the HTML outside them
   won't count as an update.
-- History (menu): opens the history page in a new tab (see History below).
 - Sounds, made the same way as Farkler's (synthesized with Web Audio, nothing to download), and
   simple: a click for plain buttons, one fixed sound each for 10-12, Skip and Wild, a
   level-up for Made phase, a cash register for Save hand, a slide down for Undo, a chime for
@@ -102,7 +101,8 @@ https://hazyface.github.io/just_a_phase/#load-430-7-575-6
 
 https://hazyface.github.io/just_a_phase/history/ shows every version with visible changes to
 the interface (not changes only to the menu), on an iPhone and an iPad in portrait and
-landscape. Every picture shows the same sample game, so they differ only where the app changed.
+landscape. It is not linked from the app (the user didn't want it there): open it by its
+address. Every picture shows the same sample game, so they differ only where the app changed.
 
 - `history/revisions.json` lists the versions, oldest first.
 - `history/shots/<id>/` holds each version's four pictures (WebP).
