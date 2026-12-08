@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1e0c52"><title>Just a Phase: history</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{font:500 16px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;color:#f1ecff;background:#1e0c52 linear-gradient(135deg,#1e0c52,#4a0c42 55%,#5a230c) fixed;min-height:100dvh;
+padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header,.intro,ol{max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+h1{font-size:clamp(1.3rem,5.4vw,1.7rem);margin-right:auto}
+button{font:700 1rem Fredoka,ui-rounded,system-ui,sans-serif;color:#fff;background:#ffffff1f;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.intro{opacity:.8;margin-bottom:14px}
+ol{list-style:none;display:grid;gap:14px}
+li{background:#17102f;border-radius:18px;padding:14px;box-shadow:0 5px 0 #0006}
+.hd{display:flex;align-items:center;gap:12px}
+.n{flex:none;display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:#ffd60a;color:#2b1166;font-weight:700;border:3px solid #fff;transform:rotate(-8deg)}
+h2{font-size:1.35rem;line-height:1.15}
+.when{font-size:.9rem;opacity:.7}
+.when a{color:inherit}
+.note{margin:8px 0 12px}
+/* the four pictures: the two portraits, then the two landscapes, all the same height on a wide screen */
+.shots{display:flex;gap:10px;align-items:flex-start}
+.pair{display:grid;gap:10px}
+.pair.port{flex:1.2858;grid-template-columns:.5873fr .6985fr}
+.pair.land{flex:3.6247;grid-template-columns:2.193fr 1.4317fr}
+figure a{display:block}
+img{display:block;width:100%;height:auto;border-radius:10px;background:#000}
+figcaption{font-size:.8rem;opacity:.7;margin-top:4px;text-align:center}
+@media (max-width:760px){.shots{flex-direction:column}.pair{width:100%}}
+</style></head><body>
+<header><h1>Just a Phase: history</h1><button id="order">Newest first</button></header>
+<p class="intro">How the scorekeeper has looked, version by version, on an iPhone and an iPad in portrait and landscape. Every picture shows the same game: Aaron 430 on Phase 7, Corrina 575 on Phase 6. Tap a picture to see it full size.</p>
+<ol id="list"></ol>
+<script>
+const SIZES=[['port',[['iphone-portrait','iPhone portrait',780,1328],['ipad-portrait','iPad portrait',1668,2388]]],
+             ['land',[['iphone-landscape','iPhone landscape',1500,684],['ipad-landscape','iPad landscape',2388,1668]]]];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const code=r=>r.commit?`https://github.com/Hazyface/just_a_phase/commit/${r.commit}`:`https://github.com/Hazyface/just_a_phase/blob/main/${r.source}`;
+const when=r=>[r.stage,r.date&&new Date(r.date).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(', ');
+fetch('revisions.json').then(r=>r.json()).then(R=>{
+ const $list=document.getElementById('list');
+ $list.innerHTML=R.map((r,k)=>`<li><div class="hd"><b class="n">${k+1}</b><div><h2>${esc(r.title)}</h2><div class="when">${esc(when(r))}${when(r)?' · ':''}<a href="${code(r)}" target="_blank" rel="noopener">Code</a></div></div></div>
+  <p class="note">${esc(r.note)}</p>
+  <div class="shots">${SIZES.map(([cls,s])=>`<div class="pair ${cls}">${s.map(([f,label,w,h])=>`<figure><a href="shots/${r.id}/${f}.webp" target="_blank" rel="noopener"><img src="shots/${r.id}/${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${esc(r.title)}, ${label}"></a><figcaption>${label}</figcaption></figure>`).join('')}</div>`).join('')}</div></li>`).join('');
+ let newest=false;
+ document.getElementById('order').onclick=e=>{newest=!newest;[...$list.children].reverse().forEach(li=>$list.append(li));e.target.textContent=newest?'Oldest first':'Newest first'};
+});
+</script>
+</body></html>

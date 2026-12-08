@@ -15,7 +15,7 @@ nav button{background:#ffffff33;color:#fff}
 #menu{width:44px;height:38px;padding:0;display:grid;place-items:center;background:#ffffff1f;position:relative}#menu svg{width:22px;height:22px}
 #menu.new::after{content:'';position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#18b46b;box-shadow:0 0 0 2px #2a0d40}
 #mnu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:220px;padding:6px;border-radius:14px;background:#17102f;box-shadow:0 10px 30px #0008}
-#mnu button{width:100%;min-height:44px;text-align:left;background:none;color:#fff;font-size:1.1rem;padding:8px 12px}#mnu button:active{background:#ffffff1a}
+#mnu a{display:flex;align-items:center;text-decoration:none;font-weight:700;border-radius:12px}#mnu button,#mnu a{width:100%;min-height:44px;text-align:left;background:none;color:#fff;font-size:1.1rem;padding:8px 12px}#mnu button:active,#mnu a:active{background:#ffffff1a}
 .sw{display:flex;justify-content:space-between;gap:16px}.sw span{color:#ffffff80}.sw[aria-checked=true] span{color:#18b46b}
 button[aria-pressed=true]{background:#ffd60a;color:#2b1166}
 section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
@@ -99,7 +99,7 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 .viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
 </style></head><body>
-<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button><button id="snd" class="sw" role="switch" aria-checked="true">Sound<span>On</span></button><button id="awk" class="sw" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
+<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button><a id="hist" href="history/" target="_blank" rel="noopener">History</a><button id="snd" class="sw" role="switch" aria-checked="true">Sound<span>On</span></button><button id="awk" class="sw" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
 <dialog id="ld" aria-labelledby="ldh"><div><h2 id="ldh" tabindex="-1" autofocus>Load a game</h2><p id="ldt"></p><div id="lps"></div><div class="lb"><button id="lno">Cancel</button><button id="lgo">Load game</button></div></div></dialog>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
 <section id="P" hidden><ol><li style="--c:#00a86b"><b>1</b>5 pairs</li><li style="--c:#0096c7"><b>2</b>5 of one color + 5 of another color</li><li style="--c:#3a6df0"><b>3</b>2 sets of 3 + run of 4</li><li style="--c:#6a4cff"><b>4</b>2 runs of 5</li><li style="--c:#9b3fe0"><b>5</b>1 set of 4 + 2 sets of 3</li><li style="--c:#d6338a"><b>6</b>7 of one color + set of 3</li><li style="--c:#e8384f"><b>7</b>Run of 7 + set of 3</li><li style="--c:#f06a1d"><b>8</b>2 sets of 5</li><li style="--c:#c98600"><b>9</b>Run of 10</li><li style="--c:#d81b60"><b>10</b>Run of 5 in one color + set of 5</li></ol></section>
@@ -255,7 +255,7 @@ $('awk').onclick=()=>{try{localStorage.p10awake=awake()?'off':'on'}catch(e){}awk
 const sw=()=>{$('snd').setAttribute('aria-checked',soundOn());$('snd').lastChild.textContent=soundOn()?'On':'Off'};
 $('snd').hidden=!(window.AudioContext||window.webkitAudioContext);sw();
 $('snd').onclick=()=>{try{localStorage.p10sound=soundOn()?'off':'on'}catch(e){}sw();play('tap')};
-['menu','tS','tP','chk','ldb','lno','awk'].forEach(id=>$(id).addEventListener('click',()=>play('tap')));
+['menu','tS','tP','chk','hist','ldb','lno','awk'].forEach(id=>$(id).addEventListener('click',()=>play('tap')));
 ['touchend','pointerup','keydown'].forEach(t=>document.addEventListener(t,wakeAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)AC.resume().catch(()=>{})});
 try{navigator.storage.persist().catch(()=>{})}catch(e){}
