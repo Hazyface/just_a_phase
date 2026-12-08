@@ -16,6 +16,7 @@ nav button{background:#ffffff33;color:#fff}
 #menu.new::after{content:'';position:absolute;top:5px;right:6px;width:10px;height:10px;border-radius:50%;background:#18b46b;box-shadow:0 0 0 2px #2a0d40}
 #mnu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:220px;padding:6px;border-radius:14px;background:#17102f;box-shadow:0 10px 30px #0008}
 #mnu button{width:100%;min-height:44px;text-align:left;background:none;color:#fff;font-size:1.1rem;padding:8px 12px}#mnu button:active{background:#ffffff1a}
+#awk{display:flex;justify-content:space-between;gap:16px}#awk span{color:#ffffff80}#awk[aria-checked=true] span{color:#18b46b}
 button[aria-pressed=true]{background:#ffd60a;color:#2b1166}
 section{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 #pl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -96,7 +97,7 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 .viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
 </style></head><body>
-<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button></div></nav>
+<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button><button id="awk" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
 <dialog id="ld" aria-labelledby="ldh"><div><h2 id="ldh" tabindex="-1" autofocus>Load a game</h2><p id="ldt"></p><div id="lps"></div><div class="lb"><button id="lno">Cancel</button><button id="lgo">Load game</button></div></div></dialog>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
 <section id="P" hidden><ol><li style="--c:#00a86b"><b>1</b>5 pairs</li><li style="--c:#0096c7"><b>2</b>5 of one color + 5 of another color</li><li style="--c:#3a6df0"><b>3</b>2 sets of 3 + run of 4</li><li style="--c:#6a4cff"><b>4</b>2 runs of 5</li><li style="--c:#9b3fe0"><b>5</b>1 set of 4 + 2 sets of 3</li><li style="--c:#d6338a"><b>6</b>7 of one color + set of 3</li><li style="--c:#e8384f"><b>7</b>Run of 7 + set of 3</li><li style="--c:#f06a1d"><b>8</b>2 sets of 5</li><li style="--c:#c98600"><b>9</b>Run of 10</li><li style="--c:#d81b60"><b>10</b>Run of 5 in one color + set of 5</li></ol></section>
@@ -195,6 +196,16 @@ $('lgo').onclick=()=>{const s=[0,1].map(i=>Math.max(0,Math.round(+$('ls'+i).valu
 const say=(t,ms)=>{const c=$('chk');c.textContent=t;c.disabled=!ms;if(ms)setTimeout(()=>{c.textContent='Check for update';c.disabled=false;menu(false)},ms)};
 $('chk').onclick=()=>{say('Checking...');fresh().then(isNew=>{if(!isNew){$('menu').classList.remove('new');return say('Up to date',1500)}say('Updating...');
  try{sessionStorage.p10cur=JSON.stringify({made,n,typed})}catch(e){}fetch(location.pathname,{cache:'reload'}).catch(()=>{}).finally(()=>location.reload())}).catch(()=>say('Could not check',2000))};
+// Keep screen awake (menu): a screen wake lock while the app is on screen; on unless turned off, saved per device in p10awake.
+// The lock ends when the app leaves the screen, and Safari only grants one after a tap, so any tap asks again.
+let lock=null;
+const awake=()=>{try{return localStorage.p10awake!='off'}catch(e){return true}};
+const wake=()=>{if(lock||!awake()||document.hidden||!navigator.wakeLock)return;lock=1;
+ navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{if(lock==l)lock=null});if(!awake())l.release()}).catch(()=>{lock=null})};
+const awk=()=>{$('awk').setAttribute('aria-checked',awake());$('awk').lastChild.textContent=awake()?'On':'Off'};
+$('awk').hidden=!navigator.wakeLock;awk();
+$('awk').onclick=()=>{try{localStorage.p10awake=awake()?'off':'on'}catch(e){}awk();if(awake())wake();else if(lock&&lock.release){lock.release();lock=null}};
+['click','keydown'].forEach(t=>document.addEventListener(t,wake,true));document.addEventListener('visibilitychange',wake);wake();
 try{navigator.storage.persist().catch(()=>{})}catch(e){}
 clear();draw();load();
 try{const c=JSON.parse(sessionStorage.p10cur||'null');sessionStorage.removeItem('p10cur');if(c)[0,1].forEach(i=>set(i,c.made[i],c.n[i],c.typed[i]))}catch(e){}

@@ -41,6 +41,11 @@ with real cards on a table, mostly on an iPhone.
   green dot on the menu icon when a newer version is waiting. The check compares the
   page's style and script with GitHub's copy, so a change only to the HTML outside them
   won't count as an update.
+- Keep screen awake (menu, on unless turned off): keeps the screen on while the app is on
+  screen, using the browser's screen wake lock. Safari grants it after a tap, so it starts
+  with the first tap and comes back with the first tap after the app returns to the screen.
+  The switch is saved per device in localStorage key `p10awake`. Browsers without a wake
+  lock don't show it.
 - Made phase = 0 points. Not made = 50, plus 5 per 10-12, 10 per Skip, 20 per Wild
 - Made phase button in the top right of each phase card, and big scoring buttons
   (10-12, Skip, Wild, this hand) that take the rest of each player's panel
