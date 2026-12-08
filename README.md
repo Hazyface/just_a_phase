@@ -27,8 +27,8 @@ with real cards on a table, mostly on an iPhone.
   way to make the phase. Groups of the same kind count up side by side: 5 pairs start as
   1s, 2s, 3s, 4s, 5s, then become 2s, 3s, 4s, 5s, 6s, and so on through 12. Runs slide
   along the same way (1-5 and 2-6, then 2-6 and 3-7), and one-color groups turn red,
-  blue, green and yellow (red and blue, then blue and green). Sets and runs are white outlines
-  with numbers and no fill; one-color groups are filled with color and have no numbers.
+  blue, green and yellow (red and blue, then blue and green). Sets and runs are white cards
+  with dark numbers; one-color groups are filled with color and have no numbers.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
 - Top bar: "Just a Phase" on the left, a menu (three lines) on the right, with two items.
