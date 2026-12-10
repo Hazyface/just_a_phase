@@ -46,6 +46,8 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 .g{display:flex;align-items:center;gap:2px;min-width:0;border:2px dashed #fff;border-radius:calc(var(--r) + 4px);padding:2px}
 .g i{flex:1 1 0;min-width:0;aspect-ratio:5/7;display:grid;place-items:center;border-radius:var(--r);background:#fff;color:#17102f;text-shadow:none;font:700 4.6cqw/1 Fredoka,system-ui,sans-serif;box-shadow:inset 0 0 0 2px #fff;overflow:hidden}
 .g.c i,.g.x i{color:#fff}
+.g i{transition:color .3s,background-color .6s}.viz.out .g i{color:transparent}
+@media (prefers-reduced-motion:reduce){.g i{transition:none}}
 .top input{font-size:1.3rem}.score{font-size:clamp(1.8rem,10vh,3rem)}
 .ph{align-items:stretch;gap:6px;text-align:left;overflow:visible;padding:6px 8px;font-size:clamp(1rem,min(5.5vh,2.6vw),1.6rem);text-shadow:0 2px 0 #0003}
 .hd{display:flex;align-items:stretch;gap:8px}.pt div{text-wrap:balance}.pt{flex:1;display:flex;align-items:center;gap:10px}
@@ -169,7 +171,10 @@ function viz(p){const o={s:0,r:0,c:0};return V[p].split(' ').map(g=>{const t=g[0
 const P=[...document.querySelectorAll('ol li')];
 P.forEach((l,p)=>{l.innerHTML=`<b>${p+1}</b><div class="lt">${L[p]}<div class="viz" role="img" aria-label="${L[p]}"></div></div>`});
 const list=()=>P.forEach((l,p)=>{l.querySelector('.viz').innerHTML=viz(p)});
-setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)k.innerHTML=viz(+k.dataset.p)});else list()},500);
+// every 0.8 seconds the cards move up one: the numbers fade out and back in, and the colors blend into the next
+const flip=(k,p)=>{k.classList.add('out');setTimeout(()=>{const t=document.createElement('div');t.innerHTML=viz(p);const a=k.querySelectorAll('i'),b=t.querySelectorAll('i');
+ if(a.length!=b.length)k.innerHTML=t.innerHTML;else b.forEach((e,j)=>{if(a[j].textContent!=e.textContent)a[j].textContent=e.textContent;a[j].style.background=e.style.background});k.classList.remove('out')},300)};
+setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)flip(k,+k.dataset.p)});else P.forEach((l,p)=>flip(l.querySelector('.viz'),p))},800);
 const tot=()=>[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
 function draw(){
  const t=tot();
