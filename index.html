@@ -52,7 +52,7 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 .ph{align-items:stretch;gap:6px;text-align:left;overflow:visible;padding:6px 8px;font-size:clamp(1rem,min(5.5vh,2.6vw),1.6rem);text-shadow:0 2px 0 #0003}
 .hd{display:flex;align-items:stretch;gap:8px}.pt div{text-wrap:balance}.pt{flex:1;display:flex;align-items:center;gap:10px}
 .ph .num{flex:none;display:grid;place-items:center;width:min(14vh,8vw,72px);aspect-ratio:1;border-radius:50%;background:#ffd60a;color:#2b1166;border:4px solid #fff;font-size:min(9vh,5vw,2.8rem);line-height:1;text-shadow:0 3px 0 #0002;box-shadow:0 5px 0 #0004;transform:rotate(-8deg);margin-left:-12px}
-.p:nth-child(2) .ph .num{transform:rotate(8deg)}
+.p:nth-child(even) .ph .num{transform:rotate(8deg)}
 .ph .num.new{animation:pop .5s}
 @keyframes pop{0%{scale:.3}70%{scale:1.25}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.ph .num.new{animation:none}}
@@ -69,9 +69,9 @@ li b{background:#fff;color:var(--c);border-radius:50%;width:1.7em;height:1.7em;d
 #P:not([hidden])+#bar #save,#P:not([hidden])+#bar #undo,#P:not([hidden])+#bar #reset{display:none}
 #bar{margin-top:auto}
 dialog{margin:max(12px,env(safe-area-inset-top)) auto auto;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:18px;padding:0;background:#17102f;color:#f1ecff;box-shadow:0 10px 40px #000a}
-dialog::backdrop{background:#000a}
+dialog{overflow:auto}dialog::backdrop{background:#000a}
 #ld>div{padding:16px;display:grid;gap:12px}#ld h2{font-size:1.5rem;outline:none}#ld p{line-height:1.3;opacity:.85}
-#lps{display:grid;gap:10px}.lp{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px;border-radius:14px;background:#2c2163}.lp+.lp{background:#45173f}
+#lps{display:grid;gap:10px}.lp{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px;border-radius:14px;background:#2c2163}.lp:nth-child(even){background:#45173f}
 .lp b{grid-column:1/-1;font-size:1.3rem}.lp label{display:grid;gap:4px;position:relative}
 .lp input,.lp select{font:700 1.5rem Fredoka,ui-rounded,system-ui,sans-serif;width:100%;min-height:50px;padding:6px 12px;border:0;border-radius:12px;background:#17102f;color:#fff;-webkit-appearance:none;appearance:none}
 .lp label:last-of-type::after{content:'▾';position:absolute;right:12px;bottom:13px;font-size:1.2rem;pointer-events:none}
@@ -100,9 +100,57 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 .p{gap:2px;padding:4px}.top input{padding:0 8px}.score{font-size:1.7rem}.ph small{display:none}.ph .num{width:38px;font-size:1.3rem;border-width:3px;margin-left:-8px}
 .viz{--ch:6vh}.made{min-height:40px}.pts button,.pts input{min-height:40px}
 #bar #save{min-height:42px}#bar button{min-height:36px}}
+/* 3 to 6 players: one card per player in the phase color, with the name, phase and score on it,
+   and a row of buttons under it: Made phase, 10-12, Skip, Wild and this hand */
+#pl.many{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr);gap:6px}
+#pl.many[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.many .p{display:flex;flex-direction:column;gap:3px;padding:3px;border-radius:16px;container-type:inline-size}
+.many .ph{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:4px;padding:var(--pp,4px 10px 5px);border-radius:13px;font-size:1rem}
+.many .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"num name score" "num txt score";align-items:center;gap:0 10px}
+.many .pt{display:contents}.many .pt small{display:none}
+.many .ph .num{grid-area:num;width:var(--nb,clamp(36px,11cqi,64px));font-size:var(--nf,clamp(1.25rem,6cqi,2.3rem));border-width:3px;margin:0;box-shadow:0 3px 0 #0004}
+.many .pt>div{grid-area:txt;align-self:start;font-size:var(--tx,clamp(.8rem,3.7cqi,1.35rem));line-height:1.1;text-wrap:balance}
+.many .hd input{grid-area:name;align-self:end;width:100%;min-width:0;padding:0 4px;margin-left:-4px;border-radius:8px;background:none;color:#fff;font-size:var(--nm,clamp(1.15rem,5.4cqi,2rem));text-shadow:0 2px 0 #0003}
+.many .hd input:focus{background:#0003;outline:none}
+.many .score{grid-area:score;font-size:var(--sc,clamp(1.9rem,9.5cqi,3.6rem));text-shadow:0 2px 0 #0003}
+.many .viz{--ch:6vh;max-width:min(100%,calc(var(--ch)*7.2 + 64px))}
+.many .pts{flex:none;grid-template-columns:1.25fr repeat(3,minmax(0,1fr)) 1.15fr;grid-template-areas:"made a b c hand";gap:3px}
+.many .pts button,.many .pts input{min-height:var(--bh,40px);padding:2px;font-size:var(--bt,clamp(1.05rem,5cqi,2rem))}
+.many .pts button small{font-size:.75em}
+.many .pts .made{grid-area:made;width:auto;font-size:var(--md,clamp(.85rem,3.8cqi,1.4rem));line-height:1.05;background:#ffffff14;border:3px solid #ffffff59}
+.many .pts .made[aria-pressed=true]{background:#18b46b;border-color:#fff}
+.many .pts [data-k="0"]{grid-area:a}.many .pts [data-k="1"]{grid-area:b}.many .pts [data-k="2"]{grid-area:c}.many .hand{grid-area:hand}
+.many .pts .hand input{min-height:0;height:1.05em;padding:0;line-height:1;font-size:var(--hn,clamp(1.4rem,7cqi,2.8rem))}.many .hand small{line-height:1;font-size:clamp(.65rem,2.6cqi,1rem)}
+/* narrow cards: smaller buttons */
+@container (max-width:330px){.many .pts{grid-template-columns:1.25fr repeat(3,minmax(0,1fr)) 1.1fr;gap:2px}.many .ph{padding:4px 8px}.many .hd{column-gap:8px}
+ .many .pts button{font-size:.92rem}.many .pts .made{font-size:.74rem;border-width:2px}.many .pts .hand input{font-size:1.4rem}.many .hand small{font-size:.6rem}}
+/* when the screen is crowded (a phone with 4 to 6 players) everything on the cards is a size smaller */
+@media (orientation:portrait) and (max-width:699px){#pl[data-n="4"],#pl[data-n="5"],#pl[data-n="6"]{--nb:34px;--nf:1.2rem;--nm:1.12rem;--tx:.78rem;--sc:1.85rem;--pp:3px 10px 4px;--bt:1rem;--bh:38px;--md:.82rem;--hn:1.55rem}
+ #pl[data-n="4"] .viz{--ch:3.2vh}}
+@media (orientation:landscape) and (max-height:599px){#pl[data-n="5"],#pl[data-n="6"]{--nb:32px;--nf:1.15rem;--nm:1.05rem;--tx:.74rem;--sc:1.7rem;--pp:3px 8px 4px;--bh:36px}}
+@media (orientation:portrait){#pl.many,#pl.many[data-n]{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(min-content,1fr)}
+ #pl[data-n="5"] .viz,#pl[data-n="6"] .viz{display:none}}
+@media (orientation:portrait) and (min-width:700px){#pl.many[data-n="4"],#pl.many[data-n="5"],#pl.many[data-n="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pl[data-n="5"] .viz,#pl[data-n="6"] .viz{display:flex}}
+/* when there's room (an iPad, or a phone on its side with 3 players), taller buttons */
+@media (orientation:landscape) and (min-height:600px),(orientation:portrait) and (min-width:700px){#pl.many{--bh:clamp(40px,8vh,96px)}}
+@media (orientation:landscape) and (max-height:599px){#pl[data-n="3"]{--bh:clamp(40px,15vh,64px)}}
+@media (orientation:landscape) and (max-height:599px){#pl[data-n="4"] .viz,#pl[data-n="5"] .viz,#pl[data-n="6"] .viz{display:none}}
+/* Players (menu) */
+#pd>div{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#pd h2{font-size:1.5rem;outline:none}#pd p{line-height:1.3;opacity:.85}
+#pdl{display:grid;gap:8px}
+.pr{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:14px;background:#2c2163}.pr:nth-child(even){background:#45173f}
+.pr b{flex:none;width:38px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;font-size:1.15rem}
+.pr input{flex:1;width:0;min-height:46px;font-size:1.35rem;padding:6px 12px;background:#17102f}
+.pr button{flex:none;min-width:46px;min-height:46px;background:#ffffff1a;font-size:1.1rem}.pr button.sure{background:#e8384f}
+#padd{min-height:50px;font-size:1.2rem;background:none;border:2px dashed #ffffff73}
+#pdone{background:#ffd60a;color:#2b1166}
+@media (orientation:landscape){#pdh{grid-area:h}#pdl{grid-area:l}#padd{grid-area:a}#pdt{grid-area:t}#pd .lb{grid-area:d}#pd>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "l l" "t t" "a d";gap:10px}#pdl{grid-template-columns:1fr 1fr}
+ .pr input,.pr button{min-height:40px}.pr{padding:4px 4px 4px 8px}#pd p{font-size:.9rem}}
 </style></head><body>
-<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="ldb">Load a game</button><button id="chk">Check for update</button><button id="snd" class="sw" role="switch" aria-checked="true">Sound<span>On</span></button><button id="awk" class="sw" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
+<nav><h1>Just a Phase</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="mnu" hidden><button id="plb">Players</button><button id="ldb">Load a game</button><button id="chk">Check for update</button><button id="snd" class="sw" role="switch" aria-checked="true">Sound<span>On</span></button><button id="awk" class="sw" role="switch" aria-checked="true">Keep screen awake<span>On</span></button></div></nav>
 <dialog id="ld" aria-labelledby="ldh"><div><h2 id="ldh" tabindex="-1" autofocus>Load a game</h2><p id="ldt"></p><div id="lps"></div><div class="lb"><button id="lno">Cancel</button><button id="lgo">Load game</button></div></div></dialog>
+<dialog id="pd" aria-labelledby="pdh"><div><h2 id="pdh" tabindex="-1" autofocus>Players</h2><div id="pdl"></div><button id="padd">+ Add a player</button><p id="pdt"></p><div class="lb"><button id="pdone">Done</button></div></div></dialog>
 <section id="S"><div id="pl"></div><div id="msg" role="status"></div></section>
 <section id="P" hidden><ol><li style="--c:#00a86b"><b>1</b>5 pairs</li><li style="--c:#0096c7"><b>2</b>5 of one color + 5 of another color</li><li style="--c:#3a6df0"><b>3</b>2 sets of 3 + run of 4</li><li style="--c:#6a4cff"><b>4</b>2 runs of 5</li><li style="--c:#9b3fe0"><b>5</b>1 set of 4 + 2 sets of 3</li><li style="--c:#d6338a"><b>6</b>7 of one color + set of 3</li><li style="--c:#e8384f"><b>7</b>Run of 7 + set of 3</li><li style="--c:#f06a1d"><b>8</b>2 sets of 5</li><li style="--c:#c98600"><b>9</b>Run of 10</li><li style="--c:#d81b60"><b>10</b>Run of 5 in one color + set of 5</li></ol></section>
 <div id="bar"><button id="tS" aria-pressed="true">Score</button><button id="tP" aria-pressed="false">Phases</button><button id="undo">Undo</button><button id="save">Save hand</button><button id="reset">New game</button><span id="log"></span></div>
@@ -110,7 +158,9 @@ li{font-size:clamp(1.1rem,min(5.6vw,2.8vh),1.8rem)}}
 const $=i=>document.getElementById(i),L=[...document.querySelectorAll('ol li')].map(l=>l.lastChild.textContent);
 let g={names:['Aaron','Corrina'],hands:[]};
 try{g=JSON.parse(localStorage.p10)||g}catch(e){}
-g.names=g.names.map((n,i)=>n=='Player '+(i+1)?['Aaron','Corrina'][i]:n);
+// 2 to 6 players; every hand has one entry per player, in the same order as the names
+const dflt=i=>i<2?['Aaron','Corrina'][i]:'Player '+(i+1),N=()=>g.names.length,all=()=>g.names.map((_,i)=>i);
+g.names=g.names.map((n,i)=>i<2&&n=='Player '+(i+1)?dflt(i):n);
 const store=()=>{try{localStorage.p10=JSON.stringify(g)}catch(e){}};
 // sounds, made the same way as Farkler's: all synthesized with Web Audio, nothing to download.
 // On unless turned off in the menu, saved per device in p10sound. A sound can never stop the scorekeeping.
@@ -148,17 +198,30 @@ const SND={
  fresh:()=>[523,659,784,1047].forEach(f=>tone({freq:f,dur:.55,type:'sine',vol:.11})),
  loaded:()=>{SND.fresh();sparkle(.15)}};
 const play=(k,...a)=>{if(soundOn())try{SND[k](...a)}catch(e){}};
-let u=[],typed=[null,null],made=[false,false],n=[[0,0,0],[0,0,0]];
+let u=[],typed=[],made=[],n=[];
 const C=[['10-12',5],['Skip',10],['Wild',20]];
 const pts=i=>made[i]?0:typed[i]??50+C.reduce((a,c,k)=>a+c[1]*n[i][k],0);
-const ready=()=>made[0]||made[1];
+const ready=()=>all().some(i=>made[i]);
 const show=i=>{$('save').classList.toggle('wait',!ready());$('c'+i).setAttribute('aria-pressed',made[i]);$('c'+i).textContent=made[i]?'✓ Made\u00a0it!':'Made phase';
  $('v'+i).value=pts(i);$('v'+i).disabled=made[i];
  document.querySelectorAll(`[data-i="${i}"]`).forEach(b=>{const k=+b.dataset.k;b.disabled=made[i];b.querySelector('small').textContent='× '+(made[i]?0:n[i][k])});};
 const set=(i,m,counts,t=null)=>{made[i]=m;n[i]=[...counts];typed[i]=t;show(i)};
 const keep=i=>{const m=made[i],c=[...n[i]],t=typed[i];u.push(()=>set(i,m,c,t))};
-$('pl').innerHTML=[0,1].map(i=>`<div class="p"><div class="top"><input id="n${i}" aria-label="Name"><div class="score" id="s${i}"></div></div><div class="ph" id="h${i}"><div class="hd"><div class="pt" id="t${i}"></div><button class="made" id="c${i}"></button></div><div class="viz" id="k${i}" role="img"></div></div><div class="pts">${C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')}<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label></div></div>`).join('');
-document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return play('full');keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i);play('card',+b.dataset.k)});
+// one panel per player. With 3 to 6 players each panel is smaller: the name, phase and score sit on the phase card,
+// and Made phase moves into the row of buttons
+function build(){const many=N()>2,pl=$('pl');[made,n,typed].forEach(a=>a.length=N());
+ pl.classList.toggle('many',many);pl.dataset.n=N();
+ pl.innerHTML=all().map(i=>{const nm=`<input id="n${i}" aria-label="Name">`,sc=`<div class="score" id="s${i}"></div>`,md=`<button class="made" id="c${i}"></button>`,
+  ks=C.map((c,k)=>`<button data-i="${i}" data-k="${k}">${c[0]}<small></small></button>`).join('')+`<label class="hand"><input id="v${i}" type="number" inputmode="numeric" min="0" step="5"><small>this hand</small></label>`;
+  return many?`<div class="p"><div class="ph" id="h${i}"><div class="hd"><div class="pt" id="t${i}"></div>${nm}${sc}</div><div class="viz" id="k${i}" role="img"></div></div><div class="pts">${md}${ks}</div></div>`
+   :`<div class="p"><div class="top">${nm}${sc}</div><div class="ph" id="h${i}"><div class="hd"><div class="pt" id="t${i}"></div>${md}</div><div class="viz" id="k${i}" role="img"></div></div><div class="pts">${ks}</div></div>`}).join('');
+ pl.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(n[i][0]+n[i][1]+n[i][2]>=10)return play('full');keep(i);n[i][+b.dataset.k]++;if(typed[i]!=null)typed[i]+=C[+b.dataset.k][1];show(i);play('card',+b.dataset.k)});
+ all().forEach(i=>{
+  $('n'+i).onchange=e=>{g.names[i]=e.target.value.trim()||dflt(i);store();draw()};
+  $('c'+i).onclick=()=>{keep(i);made[i]=!made[i];show(i);play(made[i]?'made':'undo')};
+  const v=$('v'+i);v.onfocus=()=>v.select();
+  v.onchange=()=>{keep(i);typed[i]=v.value===''?null:Math.max(0,+v.value||0);show(i)};})}
+build();
 // groups per phase, as type + card count: s=set, r=run, c=one color, x=run in one color; every group has a dashed box
 // groups of a kind count up side by side: sets show 1s, 2s, 3s..., runs 1-5, 2-6..., colors red, blue...; each tick moves all up one
 const V=['s2 s2 s2 s2 s2','c5 c5','s3 s3 r4','r5 r5','s4 s3 s3','c7 s3','r7 s3','s5 s5','r10','x5 s5'];
@@ -174,49 +237,46 @@ const list=()=>P.forEach((l,p)=>{l.querySelector('.viz').innerHTML=viz(p)});
 // every 0.8 seconds the cards move up one: the numbers fade out and back in, and the colors blend into the next
 const flip=(k,p)=>{k.classList.add('out');setTimeout(()=>{const t=document.createElement('div');t.innerHTML=viz(p);const a=k.querySelectorAll('i'),b=t.querySelectorAll('i');
  if(a.length!=b.length)k.innerHTML=t.innerHTML;else b.forEach((e,j)=>{if(a[j].textContent!=e.textContent)a[j].textContent=e.textContent;a[j].style.background=e.style.background});k.classList.remove('out')},300)};
-setInterval(()=>{tick++;if(!$('S').hidden)[0,1].forEach(i=>{const k=$('k'+i);if(k.dataset.p)flip(k,+k.dataset.p)});else P.forEach((l,p)=>flip(l.querySelector('.viz'),p))},800);
-const tot=()=>[0,1].map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
+setInterval(()=>{tick++;if(!$('S').hidden)all().forEach(i=>{const k=$('k'+i);if(k&&k.dataset.p)flip(k,+k.dataset.p)});else P.forEach((l,p)=>flip(l.querySelector('.viz'),p))},800);
+const tot=()=>all().map(i=>g.hands.reduce((a,h)=>({s:a.s+h[i].v,p:a.p+(h[i].c?1:0)}),{s:0,p:0}));
 function draw(){
  const t=tot();
  t.forEach((x,i)=>{$('n'+i).value=g.names[i];$('s'+i).textContent=x.s;const h=$('h'+i),n=Math.min(x.p,9);h.style.background=document.querySelectorAll('ol li')[n].style.getPropertyValue('--c');
   const key=x.p<10?x.p+1:'✓';
   if(h.dataset.n!=key){h.dataset.n=key;$('t'+i).innerHTML='<b class="num new">'+key+'</b><div>'+(x.p<10?'<small>Phase</small>'+L[n]:'All 10 done')+'</div>';}
   const k=$('k'+i);k.dataset.p=x.p<10?n:'';k.hidden=x.p>=10;k.innerHTML=x.p<10?viz(n):'';k.setAttribute('aria-label',x.p<10?L[n]:'All 10 done');});
- const done=[0,1].filter(i=>t[i].p>=10);let m='';
- if(done.length==1)m=g.names[done[0]]+' wins!';
- if(done.length==2)m=t[0].s==t[1].s?'Tie! Replay phase 10':g.names[t[0].s<t[1].s?0:1]+' wins!';
+ // whoever finishes Phase 10 wins; if more than one does in the same hand, the lowest score wins
+ const done=all().filter(i=>t[i].p>=10);let m='';
+ if(done.length){const lo=Math.min(...done.map(i=>t[i].s)),w=done.filter(i=>t[i].s==lo);m=w.length>1?'Tie! Replay phase 10':g.names[w[0]]+' wins!'}
  $('msg').textContent=m;$('save').disabled=done.length>0;
  $('log').textContent=g.hands.length?'Hands played: '+g.hands.length:'';
 }
-[0,1].forEach(i=>{
- $('n'+i).onchange=e=>{g.names[i]=e.target.value.trim()||['Aaron','Corrina'][i];store();draw()};
- $('c'+i).onclick=()=>{keep(i);made[i]=!made[i];show(i);play(made[i]?'made':'undo')};
-});
-[0,1].forEach(i=>{const v=$('v'+i);v.onfocus=()=>v.select();
- v.onchange=()=>{keep(i);typed[i]=v.value===''?null:Math.max(0,+v.value||0);show(i)};});
-const clear=()=>[0,1].forEach(i=>set(i,false,[0,0,0]));
+const clear=()=>all().forEach(i=>set(i,false,[0,0,0]));
 // Save hand: whoever went out made their phase, so a hand needs at least one Made phase. That also stops
 // an extra tap from adding a hand of 50s, and a tap just after saving is ignored so the note stays up.
 let savedAt=0;
 $('save').onclick=()=>{if(Date.now()-savedAt<1500)return;if(!ready()){play('full');return toast('Tap Made phase first')}
- const add=[0,1].map(pts);savedAt=Date.now();
- g.hands.push([0,1].map(i=>({v:add[i],c:made[i],n:made[i]?[0,0,0]:[...n[i]],t:made[i]?null:typed[i]})));clear();u=[];store();draw();
- if($('msg').textContent)play('win');else{play('save');toast('Hand saved!',...[0,1].map(i=>g.names[i]+' +'+add[i]))}};
+ const add=all().map(pts);savedAt=Date.now();
+ g.hands.push(all().map(i=>({v:add[i],c:made[i],n:made[i]?[0,0,0]:[...n[i]],t:made[i]?null:typed[i]})));clear();u=[];store();draw();
+ if($('msg').textContent)play('win');else{play('save');const l=all().map(i=>g.names[i]+' +'+add[i]);// with 4 or more players, two to a line
+  toast('Hand saved!',...(N()>3?l.reduce((a,x,j)=>(j%2?a[a.length-1]+=',  '+x:a.push(x),a),[]):l))}};
 $('undo').onclick=()=>{if(u.length){play('undo');return u.pop()()}const h=g.hands.pop();if(!h)return;play('undo');h.forEach((p,i)=>set(i,p.c,p.n||[0,0,0],p.t??null));store();draw()};
 let armed;
 $('reset').onclick=e=>{const b=e.target;if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='New game'},3000);b.textContent='Tap again';return play('tap')}clearTimeout(armed);armed=0;b.textContent='New game';g.hands=[];u=[];clear();store();draw();play('fresh')};
 const tab=s=>{$('S').hidden=!s;$('P').hidden=s;$('tS').setAttribute('aria-pressed',s);$('tP').setAttribute('aria-pressed',!s);if(!s)list()};
 $('tS').onclick=()=>tab(true);$('tP').onclick=()=>tab(false);
-// restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>, loads only into an empty game, once per link
+// restore link: #load-<score 1>-<phase 1>-<score 2>-<phase 2>..., 2 to 6 players, loads only into an empty game, once per link
 let tt;const toast=(t,...lines)=>{const m=$('msg');m.textContent=t;lines.forEach(l=>m.append(Object.assign(document.createElement('small'),{textContent:l})));clearTimeout(tt);tt=setTimeout(draw,2500)};
 // a game made of filler hands: one per phase made (p = phases made), then one hand with the typed totals
 const fill=(s,p)=>{const h=[];for(let k=0;k<Math.max(...p);k++)h.push(p.map(x=>k<x?{v:0,c:true,n:[0,0,0],t:null}:{v:0,c:false,n:[0,0,0],t:0}));
- if(s[0]||s[1])h.push(s.map(v=>({v,c:false,n:[0,0,0],t:v})));return h};
-const load=()=>{const m=/^#load-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);if(!m)return;
- const s=[+m[1],+m[3]],p=[m[2]-1,m[4]-1];if(p.some(x=>x<0||x>10))return;
+ if(s.some(v=>v))h.push(s.map(v=>({v,c:false,n:[0,0,0],t:v})));return h};
+const load=()=>{const m=/^#load-(\d+(?:-\d+)+)$/.exec(location.hash);if(!m)return;
+ const a=m[1].split('-').map(Number);if(a.length%2||a.length<4||a.length>12)return;
+ const s=a.filter((_,j)=>j%2==0),p=a.filter((_,j)=>j%2).map(x=>x-1);if(p.some(x=>x<0||x>10))return;
  let seen;try{seen=localStorage.p10load==m[0]}catch(e){}
  if(seen)return;
  if(g.hands.length)return toast('Start a New game first');
+ if(s.length!=N()){g.names=s.map((_,i)=>g.names[i]||dflt(i));build()}
  g.hands=fill(s,p);u=[];clear();store();try{localStorage.p10load=m[0]}catch(e){}
  draw();toast('Game loaded!')};
 addEventListener('hashchange',load);
@@ -232,16 +292,31 @@ const menu=o=>{$('mnu').hidden=!o;$('menu').setAttribute('aria-expanded',o)};
 $('menu').onclick=e=>{e.stopPropagation();menu($('mnu').hidden)};
 document.addEventListener('click',e=>{if(!$('mnu').hidden&&!$('mnu').contains(e.target))menu(false)});
 // Load a game (menu): type each player's score and phase; replaces the game, and Undo right after brings the old one back
-$('lps').innerHTML=[0,1].map(i=>`<div class="lp"><b id="lnm${i}"></b><label>Score<input id="ls${i}" type="number" inputmode="numeric" min="0" step="5"></label><label>Phase<select id="lph${i}">${Array.from({length:11},(_,p)=>`<option value="${p}">${p<10?p+1:'All done'}</option>`).join('')}</select></label></div>`).join('');
-$('ldb').onclick=()=>{menu(false);const t=tot();[0,1].forEach(i=>{$('lnm'+i).textContent=g.names[i];$('ls'+i).value=t[i].s;$('lph'+i).value=Math.min(t[i].p,10)});
+const rows=()=>$('lps').innerHTML=all().map(i=>`<div class="lp"><b id="lnm${i}"></b><label>Score<input id="ls${i}" type="number" inputmode="numeric" min="0" step="5"></label><label>Phase<select id="lph${i}">${Array.from({length:11},(_,p)=>`<option value="${p}">${p<10?p+1:'All done'}</option>`).join('')}</select></label></div>`).join('');
+$('ldb').onclick=()=>{menu(false);rows();const t=tot();all().forEach(i=>{$('lnm'+i).textContent=g.names[i];$('ls'+i).value=t[i].s;$('lph'+i).value=Math.min(t[i].p,10);$('ls'+i).onfocus=e=>e.target.select()});
  $('ldt').textContent="Type each player's score and the phase they're on."+(g.hands.length?' This replaces the game on this phone. Tap Undo right after to get it back.':'');$('ld').showModal()};
-[0,1].forEach(i=>{$('ls'+i).onfocus=e=>e.target.select()});
 $('lno').onclick=()=>$('ld').close();
 $('ld').onclick=e=>{if(e.target==$('ld'))$('ld').close()};
-$('lgo').onclick=()=>{const s=[0,1].map(i=>Math.max(0,Math.round(+$('ls'+i).value||0))),p=[0,1].map(i=>+$('lph'+i).value),t=tot();$('ld').close();
- if([0,1].every(i=>s[i]==t[i].s&&p[i]==Math.min(t[i].p,10)))return play('tap');
- const old=g.hands,cur=[0,1].map(i=>[made[i],[...n[i]],typed[i]]);
+$('lgo').onclick=()=>{const s=all().map(i=>Math.max(0,Math.round(+$('ls'+i).value||0))),p=all().map(i=>+$('lph'+i).value),t=tot();$('ld').close();
+ if(all().every(i=>s[i]==t[i].s&&p[i]==Math.min(t[i].p,10)))return play('tap');
+ const old=g.hands,cur=all().map(i=>[made[i],[...n[i]],typed[i]]);
  g.hands=fill(s,p);clear();u=[()=>{g.hands=old;cur.forEach((c,i)=>set(i,...c));store();draw()}];store();tab(true);draw();toast('Game loaded!');play('loaded')};
+// Players (menu): add players up to 6, or take one out (2 at least). A new player starts on Phase 1 with 0 points,
+// and taking a player out takes their scores out of this game. Undo right after brings the game back as it was.
+const snap=()=>({g:JSON.stringify(g),cur:all().map(i=>[made[i],[...n[i]],typed[i]])});
+const after=b=>{u=[()=>{g=JSON.parse(b.g);build();b.cur.forEach((c,i)=>set(i,...c));store();draw()}];build();all().forEach(i=>set(i,made[i],n[i],typed[i]));store();draw()};
+const players=note=>{const t=tot();
+ $('pdl').innerHTML=all().map(i=>`<div class="pr"><b style="background:${document.querySelectorAll('ol li')[Math.min(t[i].p,9)].style.getPropertyValue('--c')}">${t[i].p<10?t[i].p+1:'✓'}</b><input id="pn${i}" aria-label="Name"><button id="px${i}" aria-label="Take out">✕</button></div>`).join('');
+ all().forEach(i=>{const e=$('pn'+i),x=$('px'+i);e.value=g.names[i];e.onfocus=()=>e.select();e.onchange=()=>{g.names[i]=e.value.trim()||dflt(i);store();draw()};
+  x.hidden=N()<=2;x.onclick=()=>{if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Take out';play('tap');return setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},3000)}
+   const b=snap(),nm=g.names[i];[g.names,made,n,typed].forEach(a=>a.splice(i,1));g.hands.forEach(h=>h.splice(i,1));after(b);players(nm+' is out of this game. Tap Undo after Done to bring them back.');play('undo')}});
+ $('padd').hidden=N()>=6;$('pdt').textContent=note||'New players start on Phase 1 with 0 points. To give someone a score, use Load a game.'};
+$('plb').onclick=()=>{menu(false);players();$('pd').showModal()};
+$('padd').onclick=()=>{if(N()>=6)return;const b=snap();let k=3;while(g.names.includes('Player '+k))k++;
+ g.names.push('Player '+k);g.hands.forEach(h=>h.push({v:0,c:false,n:[0,0,0],t:0}));made.push(false);n.push([0,0,0]);typed.push(null);
+ after(b);players();play('tap');const e=$('pn'+(N()-1));e.focus();e.select()};
+$('pdone').onclick=()=>$('pd').close();
+$('pd').onclick=e=>{if(e.target==$('pd'))$('pd').close()};
 // Check for update: loads a newer version at once; the hand being entered waits in sessionStorage across the reload
 const say=(t,ms)=>{const c=$('chk');c.textContent=t;c.disabled=!ms;if(ms)setTimeout(()=>{c.textContent='Check for update';c.disabled=false;menu(false)},ms)};
 $('chk').onclick=()=>{say('Checking...');fresh().then(isNew=>{if(!isNew){$('menu').classList.remove('new');return say('Up to date',1500)}say('Updating...');
@@ -260,11 +335,11 @@ $('awk').onclick=()=>{try{localStorage.p10awake=awake()?'off':'on'}catch(e){}awk
 const sw=()=>{$('snd').setAttribute('aria-checked',soundOn());$('snd').lastChild.textContent=soundOn()?'On':'Off'};
 $('snd').hidden=!(window.AudioContext||window.webkitAudioContext);sw();
 $('snd').onclick=()=>{try{localStorage.p10sound=soundOn()?'off':'on'}catch(e){}sw();play('tap')};
-['menu','tS','tP','chk','ldb','lno','awk'].forEach(id=>$(id).addEventListener('click',()=>play('tap')));
+['menu','tS','tP','chk','plb','ldb','lno','pdone','awk'].forEach(id=>$(id).addEventListener('click',()=>play('tap')));
 ['touchend','pointerup','keydown'].forEach(t=>document.addEventListener(t,wakeAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)AC.resume().catch(()=>{})});
 try{navigator.storage.persist().catch(()=>{})}catch(e){}
 clear();draw();load();
-try{const c=JSON.parse(sessionStorage.p10cur||'null');sessionStorage.removeItem('p10cur');if(c)[0,1].forEach(i=>set(i,c.made[i],c.n[i],c.typed[i]))}catch(e){}
+try{const c=JSON.parse(sessionStorage.p10cur||'null');sessionStorage.removeItem('p10cur');if(c)all().forEach(i=>{if(c.n[i])set(i,c.made[i],c.n[i],c.typed[i])})}catch(e){}
 </script>
 </body></html>

@@ -10,8 +10,8 @@ longer updated: GitHub Pages is its home now.
 
 ## What it is
 
-A two-player scorekeeper (Aaron and Corrina) for our house version of Phase 10, played
-with real cards on a table, mostly on an iPhone.
+A scorekeeper for 2 to 6 players (usually two: Aaron and Corrina) for our house version of
+Phase 10, played with real cards on a table, mostly on an iPhone.
 
 ## Keep
 
@@ -32,8 +32,18 @@ with real cards on a table, mostly on an iPhone.
   with dark numbers; one-color groups are filled with color and have no numbers.
   Phase 10's run in one color shows both.
 - Changes get a preview (screenshots) before they are pushed.
-- Top bar: "Just a Phase" on the left, a menu (three lines) on the right: Load a game, Check
-  for update, Sound and Keep screen awake.
+- Top bar: "Just a Phase" on the left, a menu (three lines) on the right: Players, Load a
+  game, Check for update, Sound and Keep screen awake.
+- Players (menu): rename players, add players (up to 6) or take one out (2 at least). A new
+  player starts on Phase 1 with 0 points (Load a game can give them a score). Taking a player
+  out takes two taps (the second says "Take out") and takes their scores out of the game; Undo
+  right after brings them back.
+- With 2 players the screen is exactly as it always was. With 3 to 6, each player gets a smaller
+  panel: the phase card (in the phase's color) has the phase number, name, phase and score on
+  it, and under it one row of buttons: Made phase, 10-12, Skip, Wild and this hand. On a phone
+  held upright the panels go one under another, with example cards for 3 or 4 players; on its
+  side they go 3 across (4 as 2 by 2, 5 or 6 as 3 by 2), with example cards for 3. An iPad
+  always shows the cards, and its buttons are taller.
 - Load a game (menu): type each player's score and phase to put a game back, for example
   after a lost save or on a new Home Screen icon. It starts filled in with the current
   game, replaces the game on this device, and Undo right after brings the old one back.
@@ -60,7 +70,10 @@ with real cards on a table, mostly on an iPhone.
 - Save hand needs someone to have tapped Made phase first (whoever goes out has made their
   phase). Until then it's dimmed, and tapping it says "Tap Made phase first". So an extra tap
   can't add a hand of 50s, and a second tap right after saving does nothing. After a save, a
-  note shows what each player got (Aaron +0, Corrina +85), and Undo takes the hand back.
+  note shows what each player got (Aaron +0, Corrina +85; with 4 or more players, two to a
+  line), and Undo takes the hand back.
+- Whoever finishes Phase 10 wins. If more than one player finishes in the same hand, the lowest
+  score wins, and a tie says "Tie! Replay phase 10".
 - Tap "this hand" to type a score
 - Undo, Save hand, New game (tap twice), Phases view (the list of all 10 phases, each with
   the same cycling cards as the game; it scrolls)
@@ -76,6 +89,10 @@ Do not break saved scores. They are in localStorage key `p10`:
 {names:[a,b], hands:[[{v,c,n,t},{v,c,n,t}], ...]}
 ```
 
+With more players there are more names (2 to 6), and each hand has one `{v,c,n,t}` per player,
+in the same order as the names. Adding a player adds `{v:0,c:false,n:[0,0,0],t:0}` to every
+earlier hand; taking one out takes their entry out of every hand.
+
 - `v` = points
 - `c` = made phase
 - `n` = [10-12, skip, wild] counts
@@ -90,7 +107,9 @@ put the totals back:
 https://hazyface.github.io/just_a_phase/#load-<score 1>-<phase 1>-<score 2>-<phase 2>
 ```
 
-Phase is the phase the player is on (1 to 10, or 11 when all 10 are done). The link only loads
+Phase is the phase the player is on (1 to 10, or 11 when all 10 are done). Add a score and
+phase for each player, 2 to 6 players; a link with a different number of players than the game
+changes the number of players (new ones are named Player 3 and so on). The link only loads
 into an empty game, and only once per device (it remembers the link in localStorage key
 `p10load`), so it never overwrites a game in progress. The loaded game is made of filler
 hands: one per phase made, then one hand with the typed totals.
