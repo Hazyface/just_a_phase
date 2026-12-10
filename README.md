@@ -23,8 +23,9 @@ with real cards on a table, mostly on an iPhone.
 - Dark mode, always on: dark panels and background, with the bright phase colors and cards on top
 - Example cards inside each phase card: always one row of 10, shaped like playing cards.
   Every group has the same dashed box around it; the cards show what the group is.
-  The boxes' corners match the cards' corners. The cards change every half second to show every
-  way to make the phase. Groups of the same kind count up side by side: 5 pairs start as
+  The boxes' corners match the cards' corners. Every 0.8 seconds the cards move up one to show
+  every way to make the phase: the numbers fade out and back in, and the color cards blend into
+  the next color. Groups of the same kind count up side by side: 5 pairs start as
   1s, 2s, 3s, 4s, 5s, then become 2s, 3s, 4s, 5s, 6s, and so on through 12. Runs slide
   along the same way (1-5 and 2-6, then 2-6 and 3-7), and one-color groups turn red,
   blue, green and yellow (red and blue, then blue and green). Sets and runs are white cards
